@@ -1,0 +1,1352 @@
+{
+  "Conjectures.LanglandsBridgesLiu.Assembly.EisensteinLeading": {
+    "kind": "local",
+    "sha256": "fed73ae5c7428b12168611dbc05f2e064c5846d9b744bb9fb6432981a29438e2",
+    "original_module": "EisensteinLeading",
+    "replayed_source_sha256": "00ba23674efb63c010bf033daa58e0795147f81d726cd9aee3f73a21e087bcd9",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4WeilTraceDegreeUntwisting.PicardFinite": {
+    "kind": "compat",
+    "sha256": "2f7fe6cc4899083f7285cbe4c004315cd1a854f03c988fe0c8ca9d24b3207f8d",
+    "original_module": "Conjectures.LanglandsBridges.V4WeilTraceDegreeUntwisting.PicardFinite",
+    "replayed_source_sha256": "d1f66de76128b6c313741952f2c9ec60fcc0db36738e9c514c5f891f89d7aec0",
+    "revision": "da4c652d57551e422ac6a4b3a34e0672214c5ec9",
+    "upstream_sha256": "bb2f2bd1392a524beae7d026de4d397bab5851ee606fa960f815ae47a3c02309"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4InnerCenterCompactDegreeLattice.Picard": {
+    "kind": "compat",
+    "sha256": "ea9771e7ec64c6f3ad301efb3f2e5983273e7ccf5caade07be69d151c5257c18",
+    "original_module": "Conjectures.LanglandsBridges.V4InnerCenterCompactDegreeLattice.Picard",
+    "replayed_source_sha256": "586b5d976c15a543f33676afad0d514eb2b81f4ab429e024ddcc0c5b9483c76a",
+    "revision": "53c4652e341906435b0aae45885bd5a229d2afa3",
+    "upstream_sha256": "1f99f0150acb1918f00bb25bded0efd688420cc0095e7257934c78816c57e946"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4RemoveFiniteCentralCharacter.PicardCompact": {
+    "kind": "compat",
+    "sha256": "1d37ed1f56274f7e4e06bd1ce09007e73b4cbd3beb498c4ac2a74a93beadb725",
+    "original_module": "Conjectures.LanglandsBridges.V4RemoveFiniteCentralCharacter.PicardCompact",
+    "replayed_source_sha256": "facfc10078699b1e95ac5216a17c28be0e071f729cdc3995ec96072c1bf898be",
+    "revision": "5e523a54c5ddaa4a4edeeb699cae2b2a4b769e27",
+    "upstream_sha256": "b23d81d25d9d83e895562ea3932a42579ab1f572f646836c42e19be98a0bab53"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4AdelicTorusCharacterWeilTraces.GL1LocalAndReduction": {
+    "kind": "compat",
+    "sha256": "fc1d034df170511b816ff73b5dedc730aa94c4f512bcacd9b89637783faaeb5b",
+    "original_module": "Conjectures.LanglandsBridges.V4AdelicTorusCharacterWeilTraces.GL1LocalAndReduction",
+    "replayed_source_sha256": "65176cf3d8619002cef9d6f004639e6dd187b9440ee8547f175689b3c31171db",
+    "revision": "320bd10fe89b69df796163865f1c9823acce835a",
+    "upstream_sha256": "61e691cd8ff86d0216c127225af2db47c43f27a89fc3d2cae93761d169e060d6"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4AdelicTorusCharacterWeilTraces.GL1PicardAndSUnits": {
+    "kind": "compat",
+    "sha256": "4d108cf0ae21c701790da2205e51fbfe422fcd3c8c194e5f9b0efdfad5d127b8",
+    "original_module": "Conjectures.LanglandsBridges.V4AdelicTorusCharacterWeilTraces.GL1PicardAndSUnits",
+    "replayed_source_sha256": "5cc2515558a2524221dd6d352ded4067353b6fa58335200a09e1230ab5eafe33",
+    "revision": "320bd10fe89b69df796163865f1c9823acce835a",
+    "upstream_sha256": "06b6b716b3a81aa480bce47e6b477f8dbe2a95b91cfc57bd8e5944c8e11e296d"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4AdelicTorusCharacterWeilTraces.GL1LocalFiltration": {
+    "kind": "compat",
+    "sha256": "e4cef99ca92cc59d4f1ef24a7aa9cbbb21dae9c77d8f026d245d76e3a7ff1e4b",
+    "original_module": "Conjectures.LanglandsBridges.V4AdelicTorusCharacterWeilTraces.GL1LocalFiltration",
+    "replayed_source_sha256": "e2db6e61db4269043e23e7cce9638976a264cdbf9a7b7363d959becede1af653",
+    "revision": "320bd10fe89b69df796163865f1c9823acce835a",
+    "upstream_sha256": "e11501b234df0d3806e8f15570f564c7e23f05f532b1414585403bb3f4264f18"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4AdelicTorusCharacterWeilTraces.GL1ArtinSchreierNorm": {
+    "kind": "compat",
+    "sha256": "158cc367f5222442415769dcbc802b9be10604056cd7a3e114f70c55528d5357",
+    "original_module": "Conjectures.LanglandsBridges.V4AdelicTorusCharacterWeilTraces.GL1ArtinSchreierNorm",
+    "replayed_source_sha256": "2b25f616599b216d37095377d12a2921b24f0613498f3b5d61151710c1fdaa3a",
+    "revision": "320bd10fe89b69df796163865f1c9823acce835a",
+    "upstream_sha256": "9a1b8f946e85b34009668a84adb8ed72f976df533e0886e2de13fa57b4ce388b"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4EllipticLeviDegreeUntwisting.AdelicChar": {
+    "kind": "compat",
+    "sha256": "c129c7a6048fa80a0cd09d71f87740319808356b7fc3b42d6a32cc94cee9c622",
+    "original_module": "Conjectures.LanglandsBridges.V4EllipticLeviDegreeUntwisting.AdelicChar",
+    "replayed_source_sha256": "73aad3fb6cb565e750c0a541f4df03a7ff42eb04e8029ea30017f38264a069f1",
+    "revision": "33b4372d79e9d87ee3c8f186045fc2a43d5b03f6",
+    "upstream_sha256": "f2371e71a8857a409c8728710de615476a9aa04b56901154f6b22912e2ed63da"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4EllipticLeviCentralDegreeShift.AdelicChar": {
+    "kind": "compat",
+    "sha256": "1a565c893044d3e7744e63047f59675dc50aa4d69bd0577ea214f9fe498365f5",
+    "original_module": "Conjectures.LanglandsBridges.V4EllipticLeviCentralDegreeShift.AdelicChar",
+    "replayed_source_sha256": "d1bb02b4c226a399327042c9cc146cf4c146596b3ccaec00c3f83617ce4dc211",
+    "revision": "33b4372d79e9d87ee3c8f186045fc2a43d5b03f6",
+    "upstream_sha256": "30c5317be04556cf9c1e2d982a02640df5eb94081827c4443dcdcb68d9ade457"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4IntegralCurvesRootRealization.Representation": {
+    "kind": "compat",
+    "sha256": "f6a6e13322ba6bd2a8b00d38eb2e1f2354fade116dedc77f8146ac47340a1c62",
+    "original_module": "Conjectures.LanglandsBridges.V4IntegralCurvesRootRealization.Representation",
+    "replayed_source_sha256": "1d418f5d218023693170c5d33677cc15bdeab6bca3a103ff64b63404ac6ec547",
+    "revision": "d0c6131b52d870a2f0a635b560b87052ed12d9b2",
+    "upstream_sha256": "026397a5afa8d1af56bc7da44b7c221debddd4b834a97c1f4c5ea06ac1886836"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4InnerCenterCompactDegreeLattice.Center": {
+    "kind": "compat",
+    "sha256": "632565817df88b0ab7d9028e18316c82e3dc4d3fb0ad87f2e004a51cf5dabd61",
+    "original_module": "Conjectures.LanglandsBridges.V4InnerCenterCompactDegreeLattice.Center",
+    "replayed_source_sha256": "4f26e68d4b1f2cec19aef0ae030c72e7c8aad91f45ea0de20aef06ec0b54a8ba",
+    "revision": "53c4652e341906435b0aae45885bd5a229d2afa3",
+    "upstream_sha256": "4f26e68d4b1f2cec19aef0ae030c72e7c8aad91f45ea0de20aef06ec0b54a8ba"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4IntegralCurvesRootRealization.Recognition": {
+    "kind": "compat",
+    "sha256": "36abf2613c9f20daad147cc3577a504b19607aa5af29fd3f38acb59f003f6334",
+    "original_module": "Conjectures.LanglandsBridges.V4IntegralCurvesRootRealization.Recognition",
+    "replayed_source_sha256": "ebc3eb26e1fc0a33570f8a40c705d3ca7b243f703dfdf300695c6b7f88069fc6",
+    "revision": "d0c6131b52d870a2f0a635b560b87052ed12d9b2",
+    "upstream_sha256": "4377d692baaebbd6dc3dbd0a176332cf9a9d2d68dab0d15b896c09f94d216452"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4UnramifiedModelPolynomialAutomorphism.ConstModel": {
+    "kind": "compat",
+    "sha256": "0c1298cd6ed69c255f893c459fe327055f40871f4350d0410da2a2020d56ffc3",
+    "original_module": "Conjectures.LanglandsBridges.V4UnramifiedModelPolynomialAutomorphism.ConstModel",
+    "replayed_source_sha256": "339fa22c037c271962d693dda847cf1d24fa26f3e5ab6a99f6b0ab583233041f",
+    "revision": "afe1fd20889241f6745a09889971c369bf0420c9",
+    "upstream_sha256": "339fa22c037c271962d693dda847cf1d24fa26f3e5ab6a99f6b0ab583233041f"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4InnerCenterCompactDegreeLattice.CenterPart2": {
+    "kind": "compat",
+    "sha256": "0174cae77310bb7160cf359e95d860e319696ea8a55fd5dfb53a27b2be7e2e00",
+    "original_module": "Conjectures.LanglandsBridges.V4InnerCenterCompactDegreeLattice.CenterPart2",
+    "replayed_source_sha256": "a2496818d68c45b0b81a9ec0983628323e7f482ae5068ad98440c052e9800831",
+    "revision": "53c4652e341906435b0aae45885bd5a229d2afa3",
+    "upstream_sha256": "a2496818d68c45b0b81a9ec0983628323e7f482ae5068ad98440c052e9800831"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4IntegralCurvesRootRealization": {
+    "kind": "compat",
+    "sha256": "2b7274a977751d7b4def5cde000cd0d835db048de25a74909f04bdd79470c626",
+    "original_module": "Conjectures.LanglandsBridges.V4IntegralCurvesRootRealization",
+    "replayed_source_sha256": "9062905720ec63df8c397a1bff8809142ad19d97691f66af2227e14e0bebd45b",
+    "revision": "d0c6131b52d870a2f0a635b560b87052ed12d9b2",
+    "upstream_sha256": "007f4297b9690042b5cd2f4c95ffd9fe28a11b6fbe4bc3bc74b89d9f4ef16e1d"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4UnramifiedModelPolynomialAutomorphism.FiberLift": {
+    "kind": "compat",
+    "sha256": "7097ab9216961c1f80969fd84e59dad35d95e6d0ce62827474e077cdb3f1c96f",
+    "original_module": "Conjectures.LanglandsBridges.V4UnramifiedModelPolynomialAutomorphism.FiberLift",
+    "replayed_source_sha256": "0cdcc7841389fc74d3d3ca738ead7b74c6a19eb2f0edf57071d88fad0682c38c",
+    "revision": "afe1fd20889241f6745a09889971c369bf0420c9",
+    "upstream_sha256": "0cdcc7841389fc74d3d3ca738ead7b74c6a19eb2f0edf57071d88fad0682c38c"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4InnerCenterCompactDegreeLattice.CenterPart3": {
+    "kind": "compat",
+    "sha256": "110206a3230891076d523c8ca2b809eb91141aea834cdf17055aefea62fc0fa9",
+    "original_module": "Conjectures.LanglandsBridges.V4InnerCenterCompactDegreeLattice.CenterPart3",
+    "replayed_source_sha256": "0bbe743a9eac6016b3ffd24c1da287844bf1c484a8c1d6d24f16649624d4bab4",
+    "revision": "53c4652e341906435b0aae45885bd5a229d2afa3",
+    "upstream_sha256": "0bbe743a9eac6016b3ffd24c1da287844bf1c484a8c1d6d24f16649624d4bab4"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4SplitChevalleyMatrixRealization": {
+    "kind": "compat",
+    "sha256": "9367f2f33f4cd4c3e763514d169439edd2c834c98e853ccce8c5b7ff423346b3",
+    "original_module": "Conjectures.LanglandsBridges.V4SplitChevalleyMatrixRealization",
+    "replayed_source_sha256": "ab2d65458d3ec5d422c84917c58a6a24288265a3a5ec8ce92b2f9b0a8fa02bc0",
+    "revision": "d0c6131b52d870a2f0a635b560b87052ed12d9b2",
+    "upstream_sha256": "ab2d65458d3ec5d422c84917c58a6a24288265a3a5ec8ce92b2f9b0a8fa02bc0"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4PrimeClosureIntegralChevalley": {
+    "kind": "compat",
+    "sha256": "bf5741fc9081b216d997eacbd48ffa02a1cbf2f76c451fb0495c0dafa91e8372",
+    "original_module": "Conjectures.LanglandsBridges.V4PrimeClosureIntegralChevalley",
+    "replayed_source_sha256": "2fee90534ee4f32312e42e1882b999cc09c30551abb5db5c717fa61f11fd4e46",
+    "revision": "d0c6131b52d870a2f0a635b560b87052ed12d9b2",
+    "upstream_sha256": "2fee90534ee4f32312e42e1882b999cc09c30551abb5db5c717fa61f11fd4e46"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4InnerCenterCompactDegreeLattice.CenterPart4": {
+    "kind": "compat",
+    "sha256": "69eebe88a5d9bd37277fd723f9b5313d4a2ebae1431f52e69bd84d581b6aee70",
+    "original_module": "Conjectures.LanglandsBridges.V4InnerCenterCompactDegreeLattice.CenterPart4",
+    "replayed_source_sha256": "6278350702eb741f3589d72ca9017d0388499395cf14be8624afa19cbd340609",
+    "revision": "53c4652e341906435b0aae45885bd5a229d2afa3",
+    "upstream_sha256": "6278350702eb741f3589d72ca9017d0388499395cf14be8624afa19cbd340609"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4InnerCenterCompactDegreeLattice.EqsGroup": {
+    "kind": "compat",
+    "sha256": "fe923e5a53500205fef39f2ed332309ac2327148f6d1c7c85ec585cb20dea741",
+    "original_module": "Conjectures.LanglandsBridges.V4InnerCenterCompactDegreeLattice.EqsGroup",
+    "replayed_source_sha256": "d3f14ff562cd957cb7fc582994f1906b5ac19d0b610b6a98b0b3c6eb6e94c727",
+    "revision": "53c4652e341906435b0aae45885bd5a229d2afa3",
+    "upstream_sha256": "0320c72803967a5d1fd3635732094ad083995b4af62da0a42efad20d5dca6b36"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4UnramifiedModelPolynomialAutomorphism.ModelExtend": {
+    "kind": "compat",
+    "sha256": "a58b053c61d64bcd9bd7e196396c6dfa8495b08770ba7f06afe11c5afb1c9f7f",
+    "original_module": "Conjectures.LanglandsBridges.V4UnramifiedModelPolynomialAutomorphism.ModelExtend",
+    "replayed_source_sha256": "1ed8321b14506ace4caf89fc826092af5aaef5f86bdd9044389133e62b529159",
+    "revision": "afe1fd20889241f6745a09889971c369bf0420c9",
+    "upstream_sha256": "1ed8321b14506ace4caf89fc826092af5aaef5f86bdd9044389133e62b529159"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4UnramifiedModelPolynomialAutomorphism.LocalBaseA": {
+    "kind": "compat",
+    "sha256": "9465110e9bbf7e269735a100988da2dd8b39af3360c03a0ed027c33c8131d73d",
+    "original_module": "Conjectures.LanglandsBridges.V4UnramifiedModelPolynomialAutomorphism.LocalBaseA",
+    "replayed_source_sha256": "1fac27cb05fe108e89a47ff9cec6f800008b46989b9e150175d60dc432d74098",
+    "revision": "afe1fd20889241f6745a09889971c369bf0420c9",
+    "upstream_sha256": "1fac27cb05fe108e89a47ff9cec6f800008b46989b9e150175d60dc432d74098"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4InnerCenterCompactDegreeLattice.OrdComplete": {
+    "kind": "compat",
+    "sha256": "132d15c3aa06771de8ce8155327fc9f25ad85fb157af64458d0dd4b5ef664429",
+    "original_module": "Conjectures.LanglandsBridges.V4InnerCenterCompactDegreeLattice.OrdComplete",
+    "replayed_source_sha256": "16488ddcb4edb85a854d44fd3d3862ec035fde75b4e3906f07b22ffd5ad0efcd",
+    "revision": "53c4652e341906435b0aae45885bd5a229d2afa3",
+    "upstream_sha256": "7c9b170c1f604e39babf6ba4e31664863d7e15010a5a612618ac07ee4e1a587f"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4InnerCenterCompactDegreeLattice.CenterOfHv": {
+    "kind": "compat",
+    "sha256": "1b0e23fe7fb863e3ea6ff918c4819cca1352124b469be62282eb92357d8f9c1c",
+    "original_module": "Conjectures.LanglandsBridges.V4InnerCenterCompactDegreeLattice.CenterOfHv",
+    "replayed_source_sha256": "6f57ff33fa5173ecd02ac22ba68e91bb196d996faf4d942527c13bb2d874ecc8",
+    "revision": "53c4652e341906435b0aae45885bd5a229d2afa3",
+    "upstream_sha256": "6f57ff33fa5173ecd02ac22ba68e91bb196d996faf4d942527c13bb2d874ecc8"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4UnramifiedModelPolynomialAutomorphism.AffineChart": {
+    "kind": "compat",
+    "sha256": "0e05015a985c383a4a14cd3666a435def322e54027dbf0d426727f304395a811",
+    "original_module": "Conjectures.LanglandsBridges.V4UnramifiedModelPolynomialAutomorphism.AffineChart",
+    "replayed_source_sha256": "c7f1b661bfc37fae7b18ab2a829024615d0b8e638d8a4b9ff930fa972fbe9510",
+    "revision": "afe1fd20889241f6745a09889971c369bf0420c9",
+    "upstream_sha256": "c7f1b661bfc37fae7b18ab2a829024615d0b8e638d8a4b9ff930fa972fbe9510"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4UnramifiedModelPolynomialAutomorphism.IsoExtend": {
+    "kind": "compat",
+    "sha256": "23e3420242c5a95800e55e09864e9f4426415b6fa535477f3b6c167de743d71a",
+    "original_module": "Conjectures.LanglandsBridges.V4UnramifiedModelPolynomialAutomorphism.IsoExtend",
+    "replayed_source_sha256": "8eb1d3e521192e76c66766fa4f89738458eda147ab3100bf89acdccdd2037ff2",
+    "revision": "afe1fd20889241f6745a09889971c369bf0420c9",
+    "upstream_sha256": "8eb1d3e521192e76c66766fa4f89738458eda147ab3100bf89acdccdd2037ff2"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4UnramifiedModelPolynomialAutomorphism.TorusLift": {
+    "kind": "compat",
+    "sha256": "80cba2f832ae599dde816ec53af0a3c168c14316f5aa807a7dec59a3454eb675",
+    "original_module": "Conjectures.LanglandsBridges.V4UnramifiedModelPolynomialAutomorphism.TorusLift",
+    "replayed_source_sha256": "1e9c52837f2dd5d9c20652741af96ddb78fd2675303e449735592074debf19cc",
+    "revision": "afe1fd20889241f6745a09889971c369bf0420c9",
+    "upstream_sha256": "1e9c52837f2dd5d9c20652741af96ddb78fd2675303e449735592074debf19cc"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4UnramifiedModelPolynomialAutomorphism.RationalDenseA": {
+    "kind": "compat",
+    "sha256": "39e63de512247618b4c0eb889876b0d08763577f23db013d789bdeb67f6c217a",
+    "original_module": "Conjectures.LanglandsBridges.V4UnramifiedModelPolynomialAutomorphism.RationalDenseA",
+    "replayed_source_sha256": "8a48b1c3ff32c7311ed40455b4a3547391f73bcf7632b227b58ab6dd0bd2e398",
+    "revision": "afe1fd20889241f6745a09889971c369bf0420c9",
+    "upstream_sha256": "8a48b1c3ff32c7311ed40455b4a3547391f73bcf7632b227b58ab6dd0bd2e398"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4UnramifiedModelPolynomialAutomorphism.ConstFieldBridge": {
+    "kind": "compat",
+    "sha256": "bb3c39c11ae59356de048ca9bf86a1f89250f41d0dd6d5cb3ea20a2ad972275c",
+    "original_module": "Conjectures.LanglandsBridges.V4UnramifiedModelPolynomialAutomorphism.ConstFieldBridge",
+    "replayed_source_sha256": "7321ca911235917de90cddd4b211929ef37bbfefb73857f63dd7a3e27f20f313",
+    "revision": "afe1fd20889241f6745a09889971c369bf0420c9",
+    "upstream_sha256": "7321ca911235917de90cddd4b211929ef37bbfefb73857f63dd7a3e27f20f313"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4InnerCenterCompactDegreeLattice.CenterOfHv2": {
+    "kind": "compat",
+    "sha256": "ef8c6175a0ab83b2bc8eac8c77c9a279d17b4a6038395124757264389d0b67fe",
+    "original_module": "Conjectures.LanglandsBridges.V4InnerCenterCompactDegreeLattice.CenterOfHv2",
+    "replayed_source_sha256": "61d6ceb3cc0644918ee33c3069df3da661a3e40166d23a5ca09e4f1168ca2b86",
+    "revision": "53c4652e341906435b0aae45885bd5a229d2afa3",
+    "upstream_sha256": "61d6ceb3cc0644918ee33c3069df3da661a3e40166d23a5ca09e4f1168ca2b86"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4EquivariantDualRootDatumRealization": {
+    "kind": "compat",
+    "sha256": "378a45927ea11ea2efc68d40acb6ee5f6db4c43a2e314bf6e81c40f30652e721",
+    "original_module": "Conjectures.LanglandsBridges.V4EquivariantDualRootDatumRealization",
+    "replayed_source_sha256": "50b136e5a5ac5405eb18023620497708843c3d528811767f0699a40ece0801d3",
+    "revision": "d0c6131b52d870a2f0a635b560b87052ed12d9b2",
+    "upstream_sha256": "ce74a0ab6f09245fcf0116f07c08ceb01fe9ccc34c735078b15d614309c2551a"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4ChevalleyCentralQuotientReduction": {
+    "kind": "compat",
+    "sha256": "759f6c6e3161dc0e87e59a735684c7f6cd9301f0882455c3abae106fd22e0808",
+    "original_module": "Conjectures.LanglandsBridges.V4ChevalleyCentralQuotientReduction",
+    "replayed_source_sha256": "ac66fd3d9ed9f31e3f4e5ab9b3711d3364fcd8d6b8e90878e15611911c763bf6",
+    "revision": "d0c6131b52d870a2f0a635b560b87052ed12d9b2",
+    "upstream_sha256": "59f933f1ae752a11742ac1e3929be02d0368c8cc41ef4b4b9f2f97a412abe2df"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4SimpleSimplyConnectedChevalley": {
+    "kind": "compat",
+    "sha256": "4155d0577a6d888f44b793e928fa8f8026294a849b44456986123efeb5c1178a",
+    "original_module": "Conjectures.LanglandsBridges.V4SimpleSimplyConnectedChevalley",
+    "replayed_source_sha256": "cd85ba8afdf8a30ec7b7bfbe165fddfec07dd6ceebda8cb0bdbf970bb4f9c7c8",
+    "revision": "d0c6131b52d870a2f0a635b560b87052ed12d9b2",
+    "upstream_sha256": "52756b9c02f1a40df7537f06dc5b21cb19bf9725349e3df5de1c77fbdcbd4634"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4UnramifiedModelPolynomialAutomorphism.TorusLiftB": {
+    "kind": "compat",
+    "sha256": "bae4e80636bdfd7c99dbd43a6f7b7e8beada62d3f233e6dc1583756658a64059",
+    "original_module": "Conjectures.LanglandsBridges.V4UnramifiedModelPolynomialAutomorphism.TorusLiftB",
+    "replayed_source_sha256": "7892fde4bc93724d22ff21886d36c96633d32f9e4bf4f8175b60a05ba0615183",
+    "revision": "afe1fd20889241f6745a09889971c369bf0420c9",
+    "upstream_sha256": "7892fde4bc93724d22ff21886d36c96633d32f9e4bf4f8175b60a05ba0615183"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4UnramifiedModelPolynomialAutomorphism.CocharInTorus": {
+    "kind": "compat",
+    "sha256": "7570ae8f37cd27474ef1ae7dd7c056e054e8d7173b8f6cfcb7bbfd5934841ae9",
+    "original_module": "Conjectures.LanglandsBridges.V4UnramifiedModelPolynomialAutomorphism.CocharInTorus",
+    "replayed_source_sha256": "2ec5026efe293a2d8b6f76a5ec2ddbc24e82274b36248903be3aced67d3a5da9",
+    "revision": "afe1fd20889241f6745a09889971c369bf0420c9",
+    "upstream_sha256": "2ec5026efe293a2d8b6f76a5ec2ddbc24e82274b36248903be3aced67d3a5da9"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4UnramifiedModelPolynomialAutomorphism.RationalDenseB": {
+    "kind": "compat",
+    "sha256": "8d9bfad1ae03d2e51474c52ef29634c74d35b2c8632d725ea7e44afc39560e0c",
+    "original_module": "Conjectures.LanglandsBridges.V4UnramifiedModelPolynomialAutomorphism.RationalDenseB",
+    "replayed_source_sha256": "cc40d19c6866ae52e05528cfb25eb67b1497345ceba9e8b31028f8ed03200e4a",
+    "revision": "afe1fd20889241f6745a09889971c369bf0420c9",
+    "upstream_sha256": "cc40d19c6866ae52e05528cfb25eb67b1497345ceba9e8b31028f8ed03200e4a"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4UnramifiedModelPolynomialAutomorphism.ResidueLift": {
+    "kind": "compat",
+    "sha256": "146b8f1c6fad405d0aef6642ef75af5853b2b507bdef9c2288857aa081062a29",
+    "original_module": "Conjectures.LanglandsBridges.V4UnramifiedModelPolynomialAutomorphism.ResidueLift",
+    "replayed_source_sha256": "4b7eb422c17f496c79b5fbe6a7a9c3fdf93fa9178ddc9e166f40f4f0aec19ff3",
+    "revision": "afe1fd20889241f6745a09889971c369bf0420c9",
+    "upstream_sha256": "4b7eb422c17f496c79b5fbe6a7a9c3fdf93fa9178ddc9e166f40f4f0aec19ff3"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4InnerCenterCompactDegreeLattice.CenterOfHv3": {
+    "kind": "compat",
+    "sha256": "f65c6e88a9ea0af60a76546fad24e6f2418d51fa02649d4b05af92df7eab9c8b",
+    "original_module": "Conjectures.LanglandsBridges.V4InnerCenterCompactDegreeLattice.CenterOfHv3",
+    "replayed_source_sha256": "07c660a89ae34a621c485654ab1d0212ba454c526152249ecc33796a6586f6e5",
+    "revision": "53c4652e341906435b0aae45885bd5a229d2afa3",
+    "upstream_sha256": "07c660a89ae34a621c485654ab1d0212ba454c526152249ecc33796a6586f6e5"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4InnerCenterCompactDegreeLattice.CenterOfHv5": {
+    "kind": "compat",
+    "sha256": "5b69b2b0333fd6d3983928dddd2938bae9d186fcd8fd615f8ad6d7f5ec394c89",
+    "original_module": "Conjectures.LanglandsBridges.V4InnerCenterCompactDegreeLattice.CenterOfHv5",
+    "replayed_source_sha256": "83ffa6244a7e80245ab84e9b406de87f2381abbe482b3a296fa38cd98e8d1e0b",
+    "revision": "53c4652e341906435b0aae45885bd5a229d2afa3",
+    "upstream_sha256": "83ffa6244a7e80245ab84e9b406de87f2381abbe482b3a296fa38cd98e8d1e0b"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4InnerCenterCompactDegreeLattice.GlobalOrbit": {
+    "kind": "compat",
+    "sha256": "6739e48d242bc612a19346e12ffa9e281ee68993387eeaa26656e6b72fc2fdcf",
+    "original_module": "Conjectures.LanglandsBridges.V4InnerCenterCompactDegreeLattice.GlobalOrbit",
+    "replayed_source_sha256": "cbfc1b7b0d9341f0cc267582873c29423dcdd6f4c18ad21a3691d1ba09886f1e",
+    "revision": "53c4652e341906435b0aae45885bd5a229d2afa3",
+    "upstream_sha256": "2929e056729dd013df2c643d9396548b41f4a55b59b25a039cbc09d5151b4a7e"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4UnramifiedModelPolynomialAutomorphism.TorusLiftC": {
+    "kind": "compat",
+    "sha256": "e9a0e64d078241cbb58b5d8b534c65cf19f2caa3511669ca8ee653b11afe3450",
+    "original_module": "Conjectures.LanglandsBridges.V4UnramifiedModelPolynomialAutomorphism.TorusLiftC",
+    "replayed_source_sha256": "8ecae51d6047b90007c617bef6cd4a18d029aa0ba8520ec87ef03eef2aea2d59",
+    "revision": "afe1fd20889241f6745a09889971c369bf0420c9",
+    "upstream_sha256": "8ecae51d6047b90007c617bef6cd4a18d029aa0ba8520ec87ef03eef2aea2d59"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4InnerCenterCompactDegreeLattice.CenterOfHv4": {
+    "kind": "compat",
+    "sha256": "a414a302a3c4814ca057a830d0e8c6d502361d3b6e6b4978b668fa342412b4df",
+    "original_module": "Conjectures.LanglandsBridges.V4InnerCenterCompactDegreeLattice.CenterOfHv4",
+    "replayed_source_sha256": "80cdb4f09d647b6f31b34a39336e27a2774a07cc2f55c84e4800bb333799fb70",
+    "revision": "53c4652e341906435b0aae45885bd5a229d2afa3",
+    "upstream_sha256": "80cdb4f09d647b6f31b34a39336e27a2774a07cc2f55c84e4800bb333799fb70"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4InnerCenterCompactDegreeLattice.GlobalDeg": {
+    "kind": "compat",
+    "sha256": "612947fbc5dfe87bb514576a5e4f79add66939a4d8848085b8cbf0436c0a1b37",
+    "original_module": "Conjectures.LanglandsBridges.V4InnerCenterCompactDegreeLattice.GlobalDeg",
+    "replayed_source_sha256": "1427f4b2391b794c063f257a037110e80fe0ee5d77fadf6fda64e5cda61799e5",
+    "revision": "53c4652e341906435b0aae45885bd5a229d2afa3",
+    "upstream_sha256": "5e8ac524458160c59b63a99015b52e43d9ec22fd90170c578cd2b7ab93ffc520"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4UnramifiedModelPolynomialAutomorphism.TorusLiftD": {
+    "kind": "compat",
+    "sha256": "8f0d0f200674e1fa3aa098fd6beb9352e161efcdba167b1b3445807c14d4d8c0",
+    "original_module": "Conjectures.LanglandsBridges.V4UnramifiedModelPolynomialAutomorphism.TorusLiftD",
+    "replayed_source_sha256": "adc90dc140ae0e10e0bc092b192011da188038e0e7639069cb4fc21c366ad42e",
+    "revision": "afe1fd20889241f6745a09889971c369bf0420c9",
+    "upstream_sha256": "adc90dc140ae0e10e0bc092b192011da188038e0e7639069cb4fc21c366ad42e"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4InnerCenterCompactDegreeLattice.CenterOfHv6": {
+    "kind": "compat",
+    "sha256": "43e18e1c77250e3692c87bc5cb1f4bb058d24b03529321cb831508258f01ce54",
+    "original_module": "Conjectures.LanglandsBridges.V4InnerCenterCompactDegreeLattice.CenterOfHv6",
+    "replayed_source_sha256": "c66462d389d5880038e1f59abf1a590fec857b0fb5b9537979f79bbf0420dda5",
+    "revision": "53c4652e341906435b0aae45885bd5a229d2afa3",
+    "upstream_sha256": "030ac8440f4323fdb0f271a609a5025a90d7cc1ddabc05b4b208d91f1e0c0fdb"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4InnerCenterCompactDegreeLattice.LocalIdeles": {
+    "kind": "compat",
+    "sha256": "beeacd3ddf49d86a87d76382da3120e03ad236c8756d46d5e46963285be65174",
+    "original_module": "Conjectures.LanglandsBridges.V4InnerCenterCompactDegreeLattice.LocalIdeles",
+    "replayed_source_sha256": "7a69a3cec1e3b8e2a90e624b7e91e4cc4d967deb1f90ab5c0e598b564be65b61",
+    "revision": "53c4652e341906435b0aae45885bd5a229d2afa3",
+    "upstream_sha256": "7af7f573972663871d85b79e3cac9a5535d25e2cd4482ad5ace48b32c2eecea1"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4UnramifiedModelPolynomialAutomorphism.TorusLiftE": {
+    "kind": "compat",
+    "sha256": "72038296b6de8e9ec4ff3691b1a9bd34a4f3e04001692fe666f503b6d0fc1418",
+    "original_module": "Conjectures.LanglandsBridges.V4UnramifiedModelPolynomialAutomorphism.TorusLiftE",
+    "replayed_source_sha256": "74bad35cc19725c0076894fbd026139a5305f1956c5b7e84cf3c7d9bc1d4c644",
+    "revision": "afe1fd20889241f6745a09889971c369bf0420c9",
+    "upstream_sha256": "74bad35cc19725c0076894fbd026139a5305f1956c5b7e84cf3c7d9bc1d4c644"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4InnerCenterCompactDegreeLattice.LocalIdeles2": {
+    "kind": "compat",
+    "sha256": "1017ef2320ce4b015b2cee2ee955e6a5f5819491088d3bff9b157828a73bb075",
+    "original_module": "Conjectures.LanglandsBridges.V4InnerCenterCompactDegreeLattice.LocalIdeles2",
+    "replayed_source_sha256": "4f1e4f62d95beea9aa0bdc0ab8df47fdef5fc99d3906b6eb0ab273d7c609c7f8",
+    "revision": "53c4652e341906435b0aae45885bd5a229d2afa3",
+    "upstream_sha256": "78bb5bc7915f5f898eb6c39e79445c9534b7eb1f5864884caa594c2ecf283879"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4UnramifiedModelPolynomialAutomorphism.CellBridge": {
+    "kind": "compat",
+    "sha256": "4056249fe481a60dd461b70dcc1138b7e2832c190005b27560ff830057ed8187",
+    "original_module": "Conjectures.LanglandsBridges.V4UnramifiedModelPolynomialAutomorphism.CellBridge",
+    "replayed_source_sha256": "0c53ae87da3ad506d3231ef8637675e271756d3155f1d09111f38b268ecccb83",
+    "revision": "afe1fd20889241f6745a09889971c369bf0420c9",
+    "upstream_sha256": "0c53ae87da3ad506d3231ef8637675e271756d3155f1d09111f38b268ecccb83"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4UnramifiedModelPolynomialAutomorphism.TorusLiftF": {
+    "kind": "compat",
+    "sha256": "d2c8ef92df9e5dbc22db405d3a385e6c97929d4cbc78d4b4592e833758420b40",
+    "original_module": "Conjectures.LanglandsBridges.V4UnramifiedModelPolynomialAutomorphism.TorusLiftF",
+    "replayed_source_sha256": "aba674fd1b89476eaf71a4a4c1e15d0881b728aebbf96ff7e98f2d90d573169f",
+    "revision": "afe1fd20889241f6745a09889971c369bf0420c9",
+    "upstream_sha256": "aba674fd1b89476eaf71a4a4c1e15d0881b728aebbf96ff7e98f2d90d573169f"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4InnerCenterCompactDegreeLattice.LocalIdeles3": {
+    "kind": "compat",
+    "sha256": "cc29a0c4218749078d6433e0ba7b51c6940a223641c8c9de9c5236f8d2355ecc",
+    "original_module": "Conjectures.LanglandsBridges.V4InnerCenterCompactDegreeLattice.LocalIdeles3",
+    "replayed_source_sha256": "7a17bbeb62c215935181ec6d7d5b56d6cab38e2c0f16200cd637bda789263950",
+    "revision": "53c4652e341906435b0aae45885bd5a229d2afa3",
+    "upstream_sha256": "675026d429fc7c84ca64c3c545814e61a0acb2f71532442fbfd558e9fbfa23a3"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4UnramifiedModelPolynomialAutomorphism.CellBridgeB": {
+    "kind": "compat",
+    "sha256": "d45c7911861a9074c796540eec3363bc330813cfc4c2a291b02feed5495877d8",
+    "original_module": "Conjectures.LanglandsBridges.V4UnramifiedModelPolynomialAutomorphism.CellBridgeB",
+    "replayed_source_sha256": "94b265932ccf6fb961a631fbe64aa278b3b3b170c23c4d504455e5e616d905c9",
+    "revision": "afe1fd20889241f6745a09889971c369bf0420c9",
+    "upstream_sha256": "94b265932ccf6fb961a631fbe64aa278b3b3b170c23c4d504455e5e616d905c9"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4UnramifiedModelPolynomialAutomorphism.TorusLiftG": {
+    "kind": "compat",
+    "sha256": "84bb751062325944f8f0f835b5eedc1137b9454b8e4b6e52fbc0d3c2cd298737",
+    "original_module": "Conjectures.LanglandsBridges.V4UnramifiedModelPolynomialAutomorphism.TorusLiftG",
+    "replayed_source_sha256": "c0c4082feedaeef42f88cd05ce721564d2fdfa83ae2b8e5a94be95280404c5a7",
+    "revision": "afe1fd20889241f6745a09889971c369bf0420c9",
+    "upstream_sha256": "c0c4082feedaeef42f88cd05ce721564d2fdfa83ae2b8e5a94be95280404c5a7"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4UnramifiedModelPolynomialAutomorphism.RootDatumMatch": {
+    "kind": "compat",
+    "sha256": "8dd88573c2ff9fbfaf309502c83edceffebaf57815ba68328b8a11b6e88ca353",
+    "original_module": "Conjectures.LanglandsBridges.V4UnramifiedModelPolynomialAutomorphism.RootDatumMatch",
+    "replayed_source_sha256": "c2a5625e529e56f794f2526b9a7a45ab6ef774b1c61ed0b0b490f3ca4c4a6bdf",
+    "revision": "afe1fd20889241f6745a09889971c369bf0420c9",
+    "upstream_sha256": "c2a5625e529e56f794f2526b9a7a45ab6ef774b1c61ed0b0b490f3ca4c4a6bdf"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4InnerCenterCompactDegreeLattice.LocalIdeles4": {
+    "kind": "compat",
+    "sha256": "7ae1199059ed71bf53dfbd2c92cb0166b3cada7f8ac9861018a4a7634d8cbc57",
+    "original_module": "Conjectures.LanglandsBridges.V4InnerCenterCompactDegreeLattice.LocalIdeles4",
+    "replayed_source_sha256": "d6eab884dc4503e8a8148518368d7dead3987f6cb7bd47f99ac0c4b7cdc68f72",
+    "revision": "53c4652e341906435b0aae45885bd5a229d2afa3",
+    "upstream_sha256": "2e40b9127339c1cc83fcac6c6aabcb0b02dced9f142aebf2906a0d5c32ec7fe9"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4UnramifiedModelPolynomialAutomorphism.RootDatumMatchB": {
+    "kind": "compat",
+    "sha256": "605ed27cd1c725cdfef2165f7d980f532c5e9f2a0c534baf83bc2597b339990e",
+    "original_module": "Conjectures.LanglandsBridges.V4UnramifiedModelPolynomialAutomorphism.RootDatumMatchB",
+    "replayed_source_sha256": "05531d459e7b6041dbdd8d654c170c5b01dfc76b95b109f8dcd7c5899728cd97",
+    "revision": "afe1fd20889241f6745a09889971c369bf0420c9",
+    "upstream_sha256": "05531d459e7b6041dbdd8d654c170c5b01dfc76b95b109f8dcd7c5899728cd97"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4InnerCenterCompactDegreeLattice.LocalIdeles5": {
+    "kind": "compat",
+    "sha256": "07c031af225efcb580581ade72117725e9c1ad8f59bab54da3c4d7fa858cbd9f",
+    "original_module": "Conjectures.LanglandsBridges.V4InnerCenterCompactDegreeLattice.LocalIdeles5",
+    "replayed_source_sha256": "8730f130bdf4ebc3062afadd45a8f2f5504ab3874494fc1744cd0cb32278e343",
+    "revision": "53c4652e341906435b0aae45885bd5a229d2afa3",
+    "upstream_sha256": "ba62e633ceed4d85707d62a7f4deb3f431de6a10f20c1779f8e8a9e7f1cf1fd5"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4UnramifiedModelPolynomialAutomorphism.RootDatumMatchC": {
+    "kind": "compat",
+    "sha256": "041d8ede9a210413e2eb144dc44dd2c5a8314f6d2ad31d99b44c70b062660c2e",
+    "original_module": "Conjectures.LanglandsBridges.V4UnramifiedModelPolynomialAutomorphism.RootDatumMatchC",
+    "replayed_source_sha256": "f75ef29312ed34240d529e23b6d644f5493bf923fd391c4483d9f98ccba7fbb6",
+    "revision": "afe1fd20889241f6745a09889971c369bf0420c9",
+    "upstream_sha256": "f75ef29312ed34240d529e23b6d644f5493bf923fd391c4483d9f98ccba7fbb6"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4InnerCenterCompactDegreeLattice": {
+    "kind": "compat",
+    "sha256": "b7b7ec69018efa0786489f1dfa39a3f53c58c37db3a135f2fbd13a1ca7df6092",
+    "original_module": "Conjectures.LanglandsBridges.V4InnerCenterCompactDegreeLattice",
+    "replayed_source_sha256": "66edc67e9fe0d7fe4a7fe9b33712e495d016c574dabe4049bea01f76246dc236",
+    "revision": "53c4652e341906435b0aae45885bd5a229d2afa3",
+    "upstream_sha256": "66edc67e9fe0d7fe4a7fe9b33712e495d016c574dabe4049bea01f76246dc236"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4UnramifiedModelPolynomialAutomorphism.RootDatumMatchD": {
+    "kind": "compat",
+    "sha256": "932b1cdcb27b9127c48164ac77cf57152c62dac4b28e7c02497f7312e671ff09",
+    "original_module": "Conjectures.LanglandsBridges.V4UnramifiedModelPolynomialAutomorphism.RootDatumMatchD",
+    "replayed_source_sha256": "57546358555c6cc7bc0ec736f73a5c86199927725cad5e610b7ae6da41584666",
+    "revision": "afe1fd20889241f6745a09889971c369bf0420c9",
+    "upstream_sha256": "3d476492ac6078dbe03048c3dc5e21c1d535488fb1889ce54836e232fe816216"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4UnramifiedModelPolynomialAutomorphism.SliceAtOne": {
+    "kind": "compat",
+    "sha256": "de00d15629113f182d07b88191f96d44701a3d3a82f1a96d203da2e228b504dd",
+    "original_module": "Conjectures.LanglandsBridges.V4UnramifiedModelPolynomialAutomorphism.SliceAtOne",
+    "replayed_source_sha256": "ef2d910049b12a6532f55332679bf7abc777c4404bd1321f869a30c205845bd4",
+    "revision": "afe1fd20889241f6745a09889971c369bf0420c9",
+    "upstream_sha256": "ef2d910049b12a6532f55332679bf7abc777c4404bd1321f869a30c205845bd4"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4UnramifiedModelPolynomialAutomorphism.TorusConj": {
+    "kind": "compat",
+    "sha256": "7584ca66892a44ea12aa4ac378a5e4c2329dea0b1ebd9846d61bef17c931e820",
+    "original_module": "Conjectures.LanglandsBridges.V4UnramifiedModelPolynomialAutomorphism.TorusConj",
+    "replayed_source_sha256": "e4934f0fc3365fab3ea4f811bd34f82284d663572934165ea471c959690aa137",
+    "revision": "afe1fd20889241f6745a09889971c369bf0420c9",
+    "upstream_sha256": "2775dd00747cbbb6c27abf6953790f91a4a91905f822c0dc9141ef016da9d2e6"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4UnramifiedModelPolynomialAutomorphism.RootSubgroupLiftA": {
+    "kind": "compat",
+    "sha256": "2c5666568974ab84feb9a73d22617b1986714d0756c6fa03a67be82d34a3b0a2",
+    "original_module": "Conjectures.LanglandsBridges.V4UnramifiedModelPolynomialAutomorphism.RootSubgroupLiftA",
+    "replayed_source_sha256": "455b9e28a27b6484c408587be8fd6515e9175750be330320c04c341cebab51da",
+    "revision": "afe1fd20889241f6745a09889971c369bf0420c9",
+    "upstream_sha256": "b407a39e9679b2b53b245a754a7d40b13820a9a3626b6875b536096a719b924e"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4UnramifiedModelPolynomialAutomorphism.EntryHelpers": {
+    "kind": "compat",
+    "sha256": "f957fd01f85b6befe47f83f37f1e2e9011ee39c7fc566e8f603dec1b765945ff",
+    "original_module": "Conjectures.LanglandsBridges.V4UnramifiedModelPolynomialAutomorphism.EntryHelpers",
+    "replayed_source_sha256": "c6b5aec4633f7a4c685090a5f51744e955a95e985019df9663b74c75e9678cb3",
+    "revision": "afe1fd20889241f6745a09889971c369bf0420c9",
+    "upstream_sha256": "85ab8e9a0a66bf7c9fad2608f27836d59e2fc42883ccb9380596357bbd1e8271"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4UnramifiedModelPolynomialAutomorphism.RootSubgroupLift": {
+    "kind": "compat",
+    "sha256": "944946d18e346bde481a55538149d06255dacd5fedfe6bdac7bd27f92cdaa66c",
+    "original_module": "Conjectures.LanglandsBridges.V4UnramifiedModelPolynomialAutomorphism.RootSubgroupLift",
+    "replayed_source_sha256": "dbf87f68e1f40e4a9a7645a43c1d6c430f1a24b563d160390256d9b8ea24d0c4",
+    "revision": "afe1fd20889241f6745a09889971c369bf0420c9",
+    "upstream_sha256": "9b71a19121217f71b0620105ab4d28e65cd40c9697b6dc5e0cff3505973d9480"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4UnramifiedModelPolynomialAutomorphism.EntryBridgeA": {
+    "kind": "compat",
+    "sha256": "e63439970ad6727e015c137fa014694b711e99b2bc328c41aaa100e36d0226dc",
+    "original_module": "Conjectures.LanglandsBridges.V4UnramifiedModelPolynomialAutomorphism.EntryBridgeA",
+    "replayed_source_sha256": "a2f391d98935daf92205f14cd5aadb9aec4d42f0181ddc8354bb2014ca507a02",
+    "revision": "afe1fd20889241f6745a09889971c369bf0420c9",
+    "upstream_sha256": "a2f391d98935daf92205f14cd5aadb9aec4d42f0181ddc8354bb2014ca507a02"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4UnramifiedModelPolynomialAutomorphism.EntryTorusA": {
+    "kind": "compat",
+    "sha256": "bad49a46020aa7841615824029d817e84b08ceaa5eb6dd84ea0b7fcaa95d2669",
+    "original_module": "Conjectures.LanglandsBridges.V4UnramifiedModelPolynomialAutomorphism.EntryTorusA",
+    "replayed_source_sha256": "8b095cb01b7a356a7c05094871559b938e06a295afb9712c4930cde514212f3c",
+    "revision": "afe1fd20889241f6745a09889971c369bf0420c9",
+    "upstream_sha256": "8b095cb01b7a356a7c05094871559b938e06a295afb9712c4930cde514212f3c"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4UnramifiedModelPolynomialAutomorphism.EntryTorus": {
+    "kind": "compat",
+    "sha256": "06b30a1191c95e1f2cfa01d8aaf17301dedbea8e919f4a7316108541e1709672",
+    "original_module": "Conjectures.LanglandsBridges.V4UnramifiedModelPolynomialAutomorphism.EntryTorus",
+    "replayed_source_sha256": "668afe701f9eb3a98457ffd6f1a72bfa9f062323078af95888c0809630de4dd8",
+    "revision": "afe1fd20889241f6745a09889971c369bf0420c9",
+    "upstream_sha256": "668afe701f9eb3a98457ffd6f1a72bfa9f062323078af95888c0809630de4dd8"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4UnramifiedModelPolynomialAutomorphism.EntryCell": {
+    "kind": "compat",
+    "sha256": "78778d7642dca3a1b6d71630747a05962615fbe2e6c042d738d460bb414e3a87",
+    "original_module": "Conjectures.LanglandsBridges.V4UnramifiedModelPolynomialAutomorphism.EntryCell",
+    "replayed_source_sha256": "cba8833d0a5c16ccc00eae11e2665c4fb780052d5a1e9d21277087f24a867980",
+    "revision": "afe1fd20889241f6745a09889971c369bf0420c9",
+    "upstream_sha256": "190fd647dc3b6d866567b273e9dd1516fc72237313cbc40b0b7359910546918e"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4UnramifiedModelPolynomialAutomorphism.EntryCellB": {
+    "kind": "compat",
+    "sha256": "96b79156c8052d81e783413cbe52331818a792beb735488e8a0eedb691cf807f",
+    "original_module": "Conjectures.LanglandsBridges.V4UnramifiedModelPolynomialAutomorphism.EntryCellB",
+    "replayed_source_sha256": "cf1aa699e26f5abdeddeb4b3b5da6c9af96f1c8049ee1ca6a1fcb05020092f4e",
+    "revision": "afe1fd20889241f6745a09889971c369bf0420c9",
+    "upstream_sha256": "0e2b522eb54027c9e7cc782efa453a2f7a7f2ec9a73a4227ca64036c513a4286"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4UnramifiedModelPolynomialAutomorphism.EntryCellC": {
+    "kind": "compat",
+    "sha256": "795f162cce1b78dcc4a67f85ae5d369a99451cd08c2967afe04708b1fc980bc2",
+    "original_module": "Conjectures.LanglandsBridges.V4UnramifiedModelPolynomialAutomorphism.EntryCellC",
+    "replayed_source_sha256": "dd5ba7288ce06d926cd63724a75159c1da30e10bb25a35733d6cd2c05c2835b5",
+    "revision": "afe1fd20889241f6745a09889971c369bf0420c9",
+    "upstream_sha256": "097902f70d1ccf96f9207b83f64b8bc8d48dfd8bc41569a87db435caa9d298c0"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4UnramifiedModelPolynomialAutomorphism": {
+    "kind": "compat",
+    "sha256": "83d1880e58f7776390f6fe31281b55363012b2adc8c9b8e9065d4a4a2f1792ef",
+    "original_module": "Conjectures.LanglandsBridges.V4UnramifiedModelPolynomialAutomorphism",
+    "replayed_source_sha256": "669cd8b3d0d8f4e550f7170fb2eb79be8f43a1ddf88fe3ebc7769fb242583949",
+    "revision": "afe1fd20889241f6745a09889971c369bf0420c9",
+    "upstream_sha256": "669cd8b3d0d8f4e550f7170fb2eb79be8f43a1ddf88fe3ebc7769fb242583949"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4UnramifiedIntegralModelComparison": {
+    "kind": "compat",
+    "sha256": "02bbd09bc00c2679fabfdbd0ec0fe799cb52be347bc726c3c0c0f30566580b51",
+    "original_module": "Conjectures.LanglandsBridges.V4UnramifiedIntegralModelComparison",
+    "replayed_source_sha256": "9185beb05212769835470f45946503bec8361f961b3ad24f2a776896cddecf39",
+    "revision": "578e535535c53c13b13acd41c6a8bd1bfa124c2b",
+    "upstream_sha256": "9185beb05212769835470f45946503bec8361f961b3ad24f2a776896cddecf39"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4UnramifiedIntegralCoordinateEquivalence": {
+    "kind": "compat",
+    "sha256": "1de04693e26f7cc50bac992a67eb398c979e004c4ddfc28a777b4fc2fb432e8d",
+    "original_module": "Conjectures.LanglandsBridges.V4UnramifiedIntegralCoordinateEquivalence",
+    "replayed_source_sha256": "79e0571f423cfe808d079eccb68600f1bbb418c87a18bc57f2511536c6666fd2",
+    "revision": "578e535535c53c13b13acd41c6a8bd1bfa124c2b",
+    "upstream_sha256": "79e0571f423cfe808d079eccb68600f1bbb418c87a18bc57f2511536c6666fd2"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4UnramifiedDominantReduction": {
+    "kind": "compat",
+    "sha256": "328e17e14714f708b542097eda884a103d564f8bfe56dd833ccb4cf655090753",
+    "original_module": "Conjectures.LanglandsBridges.V4UnramifiedDominantReduction",
+    "replayed_source_sha256": "97eb06614621e1a4e5832c1147df5b13c6bf8bcdb600e6c85959f342fca86d72",
+    "revision": "578e535535c53c13b13acd41c6a8bd1bfa124c2b",
+    "upstream_sha256": "97eb06614621e1a4e5832c1147df5b13c6bf8bcdb600e6c85959f342fca86d72"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4EllipticLeviDegreeUntwisting.WeilCharDegree": {
+    "kind": "compat",
+    "sha256": "b1818f1d58bead5080b7b875f2160c5b90ef67b997bee155ab65ddfa99241d40",
+    "original_module": "Conjectures.LanglandsBridges.V4EllipticLeviDegreeUntwisting.WeilCharDegree",
+    "replayed_source_sha256": "10eaf6a56803c48a301aa9e518768be22d35de296e96fb9f0bb8e71cf1a5d83c",
+    "revision": "33b4372d79e9d87ee3c8f186045fc2a43d5b03f6",
+    "upstream_sha256": "4c5d063d4cd150a69585b7b0946bb425cb903f0bb2e9f5b36c78efd34deb1a0e"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4EllipticLeviCentralDegreeShift.WeilCharDegree": {
+    "kind": "compat",
+    "sha256": "5d6638b53869b3888c0979b8cf8196871795a5507c28ce24bbfd3ac75ca905c8",
+    "original_module": "Conjectures.LanglandsBridges.V4EllipticLeviCentralDegreeShift.WeilCharDegree",
+    "replayed_source_sha256": "97cf08e14b50e9138e75913d8788768ecb9db6235fe47463d1461f261e61877e",
+    "revision": "33b4372d79e9d87ee3c8f186045fc2a43d5b03f6",
+    "upstream_sha256": "93a661f9515156f0b6a369ce7de483a29075c1d56a7acb36567eae6d1e39ec2b"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4EllipticLeviDegreeUntwisting.DegreeTwist": {
+    "kind": "compat",
+    "sha256": "73c57b878ea0747396c1fe766e14e982c3d5b517a1c8bec4bb690920a66c1a54",
+    "original_module": "Conjectures.LanglandsBridges.V4EllipticLeviDegreeUntwisting.DegreeTwist",
+    "replayed_source_sha256": "d44e1d395843bf63d1caa769ff196564cd54d746fe50f719f95a9d98994f0b5b",
+    "revision": "33b4372d79e9d87ee3c8f186045fc2a43d5b03f6",
+    "upstream_sha256": "1fa4cee62a9eb8c2f977cd279b2879ea7a7d1a26d1fc1169377022e3e4721af8"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4EllipticLeviCentralDegreeShift.DegreeTwist": {
+    "kind": "compat",
+    "sha256": "83de2089de493937364089a9f718bf9966b36a23f8260b707b9299c73e217842",
+    "original_module": "Conjectures.LanglandsBridges.V4EllipticLeviCentralDegreeShift.DegreeTwist",
+    "replayed_source_sha256": "833d88c4130b10a4f79337fc1842143a1ae8fb2d702fbac958ee83a048e2f7fc",
+    "revision": "33b4372d79e9d87ee3c8f186045fc2a43d5b03f6",
+    "upstream_sha256": "4377230785896fce1fa1f06f8f455342ce8413a36957a58604c918b035b9b60a"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4EllipticLeviDegreeUntwisting": {
+    "kind": "compat",
+    "sha256": "232458c197c7d939939c142207770ce57e56c314f715e515a18ec15454275cfa",
+    "original_module": "Conjectures.LanglandsBridges.V4EllipticLeviDegreeUntwisting",
+    "replayed_source_sha256": "8cbd5d58161a6ce4cdc6a73b1fb4b253fd910868797bfc1540c1f7d59c8d6670",
+    "revision": "33b4372d79e9d87ee3c8f186045fc2a43d5b03f6",
+    "upstream_sha256": "8cbd5d58161a6ce4cdc6a73b1fb4b253fd910868797bfc1540c1f7d59c8d6670"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4EllipticLeviCentralDegreeShift": {
+    "kind": "compat",
+    "sha256": "7d7d2ffbf326b59f23b18a4e82157fcac87469d5130158e632b4ba838d9c43a8",
+    "original_module": "Conjectures.LanglandsBridges.V4EllipticLeviCentralDegreeShift",
+    "replayed_source_sha256": "4e9daff78bd41049136030fb19c7989cf4d7fd12cce73e78e4cee2e345dd8447",
+    "revision": "33b4372d79e9d87ee3c8f186045fc2a43d5b03f6",
+    "upstream_sha256": "4e9daff78bd41049136030fb19c7989cf4d7fd12cce73e78e4cee2e345dd8447"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4AdelicTorusCharacterWeilTraces.GL1ReciprocityBridge": {
+    "kind": "compat",
+    "sha256": "c388cc3729f8109aec5a4400073498ca301bd5c228ae51f54493870db2a392ee",
+    "original_module": "Conjectures.LanglandsBridges.V4AdelicTorusCharacterWeilTraces.GL1ReciprocityBridge",
+    "replayed_source_sha256": "3eca7b97eb5646a32bf93d545229445687126e49d07444afc1ce49c6000002fb",
+    "revision": "320bd10fe89b69df796163865f1c9823acce835a",
+    "upstream_sha256": "16d7cf94f0f357f8325bed532ef0dc7670e55c7faaf2613ae2bee39fde872912"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4WeilTraceDegreeUntwisting.GlobalNormCenterBase": {
+    "kind": "compat",
+    "sha256": "3435ef0df42452ea6cf761c6e0fb0abf7cf4e7b0ff962b2fe893301233989bfc",
+    "original_module": "Conjectures.LanglandsBridges.V4WeilTraceDegreeUntwisting.GlobalNormCenterBase",
+    "replayed_source_sha256": "2631a11d5eb11d998024c7b3e2f2313207688a659d8e2384cc8d3165e8c611a7",
+    "revision": "da4c652d57551e422ac6a4b3a34e0672214c5ec9",
+    "upstream_sha256": "85c6249bad0e20429398e2fc0f56f6447d81b35d2959212157834cb776cfb80f"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4WeilTraceDegreeUntwisting.GlobalNormCenter": {
+    "kind": "compat",
+    "sha256": "b2a596a8aa2009eb8b4230155bd65bc32722ead5f6ff514c0648d5da40317885",
+    "original_module": "Conjectures.LanglandsBridges.V4WeilTraceDegreeUntwisting.GlobalNormCenter",
+    "replayed_source_sha256": "ebef495e99cae26973d490813913312dd61765bbaad98afc9f492c1539a62eff",
+    "revision": "da4c652d57551e422ac6a4b3a34e0672214c5ec9",
+    "upstream_sha256": "df15a1caf97d3aa97c8ed00b1f4771174b97298a4fb35718e9702c41ef225a87"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4RemoveFiniteCentralCharacter.CenterTorus": {
+    "kind": "compat",
+    "sha256": "95c133348846529d2c64860dcfd7fc4dfcb9233ee992b62d4fd5cf97785173de",
+    "original_module": "Conjectures.LanglandsBridges.V4RemoveFiniteCentralCharacter.CenterTorus",
+    "replayed_source_sha256": "067dd489753c0d935ea857a3c1c5023a080829b95de5fad54213152bfb74b1de",
+    "revision": "5e523a54c5ddaa4a4edeeb699cae2b2a4b769e27",
+    "upstream_sha256": "067dd489753c0d935ea857a3c1c5023a080829b95de5fad54213152bfb74b1de"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4AdelicTorusCharacterWeilTraces.GL1NormAndReciprocity": {
+    "kind": "compat",
+    "sha256": "c400c26bc8ddb9f6207e9c4fd6944843d2925e301e95a2c3a3cd3c7e0138a72e",
+    "original_module": "Conjectures.LanglandsBridges.V4AdelicTorusCharacterWeilTraces.GL1NormAndReciprocity",
+    "replayed_source_sha256": "f122e2bdc2746bb7b35c77b1cc6fdab141070c7c500a0aa3de3b0c221d4c139d",
+    "revision": "320bd10fe89b69df796163865f1c9823acce835a",
+    "upstream_sha256": "f8e057053fed4190080897213870fcb7f09a1e2e4127012d6081429b150d2c55"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4WeilTraceDegreeUntwisting": {
+    "kind": "compat",
+    "sha256": "b427d66c2c9f86638c58ade83096f201c36e8aa09b51b42f5b76f205f3da51cf",
+    "original_module": "Conjectures.LanglandsBridges.V4WeilTraceDegreeUntwisting",
+    "replayed_source_sha256": "2f193e1491686735df8c13184bf99db4cb71396ecd80fb19e7f11f1ec74bafa3",
+    "revision": "da4c652d57551e422ac6a4b3a34e0672214c5ec9",
+    "upstream_sha256": "2f193e1491686735df8c13184bf99db4cb71396ecd80fb19e7f11f1ec74bafa3"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4RemoveFiniteCentralCharacter.BlockDegree": {
+    "kind": "compat",
+    "sha256": "724b79170eb945000153ba06cc4798cbadea6656da60967e0bc793b3f8315218",
+    "original_module": "Conjectures.LanglandsBridges.V4RemoveFiniteCentralCharacter.BlockDegree",
+    "replayed_source_sha256": "6775e2dd805fbffa8c5daa74e773a5f59e67982f76266d0d805b4ad658925210",
+    "revision": "5e523a54c5ddaa4a4edeeb699cae2b2a4b769e27",
+    "upstream_sha256": "3eb0d75ef5c2cb448dc4fe4ef817c51228aa8418d98f6cb5f17c21c32cf84e3b"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4AdelicTorusCharacterWeilTraces.GL1PrimeLocal": {
+    "kind": "compat",
+    "sha256": "8c6e5d914255e80d7de8a53a25f171edb8c7c4fb0deddf00b2806b90e9df6c64",
+    "original_module": "Conjectures.LanglandsBridges.V4AdelicTorusCharacterWeilTraces.GL1PrimeLocal",
+    "replayed_source_sha256": "38c0f9abf242e6babb5b90ef6ec46cf52ccd47374bd9c935cca107a013035efc",
+    "revision": "320bd10fe89b69df796163865f1c9823acce835a",
+    "upstream_sha256": "1d30cfe3355f4c0e63e399cf25f3df08198e31b9ccb5df256f82b23e4300485d"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4CentralWeilDegreeCorrection": {
+    "kind": "compat",
+    "sha256": "7f060b95ee96260b722f24eb4ce128513511d504920ac31b4ce6555b72e60d9f",
+    "original_module": "Conjectures.LanglandsBridges.V4CentralWeilDegreeCorrection",
+    "replayed_source_sha256": "ba6aa052f110150c202c6c5a2ee8f2779126ca4bcd89fef1dd658ed6b717ed78",
+    "revision": "d0c6131b52d870a2f0a635b560b87052ed12d9b2",
+    "upstream_sha256": "ba6aa052f110150c202c6c5a2ee8f2779126ca4bcd89fef1dd658ed6b717ed78"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4RemoveFiniteCentralCharacter.DegreeMap": {
+    "kind": "compat",
+    "sha256": "cbea9c96def187154ac070c4fb054befb91f21ab5ff7f9e3713ba1cbf36e7481",
+    "original_module": "Conjectures.LanglandsBridges.V4RemoveFiniteCentralCharacter.DegreeMap",
+    "replayed_source_sha256": "077496b8639dd849d2ed9e801043dae06cecd43d6ddda4042fb70c750e2cee77",
+    "revision": "5e523a54c5ddaa4a4edeeb699cae2b2a4b769e27",
+    "upstream_sha256": "31c66485f33cc2356456cd67258401e89713529094dd943132e3d1cc75ecbed1"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4AdelicTorusCharacterWeilTraces.GL1PrimeNorm": {
+    "kind": "compat",
+    "sha256": "287c68d3dfb36bb46df81cb3983b189cc3c91763e87568d2238422073a9a4f34",
+    "original_module": "Conjectures.LanglandsBridges.V4AdelicTorusCharacterWeilTraces.GL1PrimeNorm",
+    "replayed_source_sha256": "cb813254646f2b9d3513086e335bbd36a6c4de323ddf494a22911b17c7f8b8c5",
+    "revision": "320bd10fe89b69df796163865f1c9823acce835a",
+    "upstream_sha256": "28a7c86430ceafb07a3dabc7238f7aaf0584308641a6c42abdd9070cf6bbeddc"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4RemoveFiniteCentralCharacter.CompactCover": {
+    "kind": "compat",
+    "sha256": "35f7c9148e93e2688c98e6930cecd63d4cc030f5475ed9dceb6b9cceac839bf2",
+    "original_module": "Conjectures.LanglandsBridges.V4RemoveFiniteCentralCharacter.CompactCover",
+    "replayed_source_sha256": "be31cfa8a9e46c92ed1852459788b6bdddfb14ed8aceec2996c0388f9a8a18a1",
+    "revision": "5e523a54c5ddaa4a4edeeb699cae2b2a4b769e27",
+    "upstream_sha256": "d0b78ace3bdfa2678e7ab6e38e3335c58246981183bf5c4b2681d9f4f90878ee"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4AdelicTorusCharacterWeilTraces.GL1ExistenceKummer": {
+    "kind": "compat",
+    "sha256": "83317d5d97ca045c2fee77241420caa0353c4f22036eb47cea80ee3d1c32dc2b",
+    "original_module": "Conjectures.LanglandsBridges.V4AdelicTorusCharacterWeilTraces.GL1ExistenceKummer",
+    "replayed_source_sha256": "c59fd2db397ee25a9c33f903d13a7351ec261acb1655570a3e10ba6bbc1bdd30",
+    "revision": "320bd10fe89b69df796163865f1c9823acce835a",
+    "upstream_sha256": "e0f75aa4ea62063292d5978cbe4d7df0192a05c6dbe21698016d5aecf7f87972"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4AdelicTorusCharacterWeilTraces.GL1Descent": {
+    "kind": "compat",
+    "sha256": "74a9644d6983c38278a0a136cc9214bd41bdc034ee4640a2299cd08ca1c6b986",
+    "original_module": "Conjectures.LanglandsBridges.V4AdelicTorusCharacterWeilTraces.GL1Descent",
+    "replayed_source_sha256": "de9baaf6c12c1ecb74fddb9f805b079565b7055f6d8943984e3b98b389f76df9",
+    "revision": "320bd10fe89b69df796163865f1c9823acce835a",
+    "upstream_sha256": "eca87f13ab00a8fe55df8b774ef0b314bc5a645751cbdc52228533f2fd2b85a4"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4RemoveFiniteCentralCharacter": {
+    "kind": "compat",
+    "sha256": "8fac9aad6b8ba0e6803d249b23ced792df54abc08c283951929813dd625b059a",
+    "original_module": "Conjectures.LanglandsBridges.V4RemoveFiniteCentralCharacter",
+    "replayed_source_sha256": "f935db4b2d23537b0212402220f25a2c87444df325c33dec5f68b22b31f0062b",
+    "revision": "5e523a54c5ddaa4a4edeeb699cae2b2a4b769e27",
+    "upstream_sha256": "f935db4b2d23537b0212402220f25a2c87444df325c33dec5f68b22b31f0062b"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4AdelicTorusCharacterWeilTraces.GL1ExistenceArtinSchreier": {
+    "kind": "compat",
+    "sha256": "14c6878622dcf89152d300a43a4033e106e21bff24cda2ca9e36f97067653df2",
+    "original_module": "Conjectures.LanglandsBridges.V4AdelicTorusCharacterWeilTraces.GL1ExistenceArtinSchreier",
+    "replayed_source_sha256": "c8b53a4ea080b8f3bac6f7b308cd4f6354f89879c85744313aedad10d5252b44",
+    "revision": "320bd10fe89b69df796163865f1c9823acce835a",
+    "upstream_sha256": "052387443c7d810959a789300e86cd4ded6bfd39cb488630f90fb51cee4e6f7c"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4AdelicTorusCharacterWeilTraces.TorusMatrixReduction": {
+    "kind": "compat",
+    "sha256": "167b646a2760f1b33066de38c28b6cf63f8bcc53ee65946d7a3c940a0d9d0092",
+    "original_module": "Conjectures.LanglandsBridges.V4AdelicTorusCharacterWeilTraces.TorusMatrixReduction",
+    "replayed_source_sha256": "9df8a17aec58c12356ddbd763a1d7438feb02ff03b96d3506cf315ee43560f91",
+    "revision": "320bd10fe89b69df796163865f1c9823acce835a",
+    "upstream_sha256": "96f07a04c4d931644f0a636ceb7efcd563f8c7205b3a0fef9e338bf279f05205"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4AdelicTorusCharacterWeilTraces.GL1ExistenceCFT": {
+    "kind": "compat",
+    "sha256": "305637cc43f13b9365aefd5b7df4247eb7858642cb7ae83cba42a7e57b722d60",
+    "original_module": "Conjectures.LanglandsBridges.V4AdelicTorusCharacterWeilTraces.GL1ExistenceCFT",
+    "replayed_source_sha256": "b87e70d2bd8fdc1ba73520149bd360a19aa5dfc03f407caa3cf67d350eb04f9c",
+    "revision": "320bd10fe89b69df796163865f1c9823acce835a",
+    "upstream_sha256": "d415ccfda310df47f147d915c89085cc25d3c3e6b624069def6222c23ec86c79"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4AdelicTorusCharacterWeilTraces.TorusChebotarevPatch": {
+    "kind": "compat",
+    "sha256": "56d0bd394714c3944c6f9509c43fdf3d7be685253b54a7706eef13f9e26e4b22",
+    "original_module": "Conjectures.LanglandsBridges.V4AdelicTorusCharacterWeilTraces.TorusChebotarevPatch",
+    "replayed_source_sha256": "d03ecf6a433bc996201e067c98246bc9e90c2f5b17350c3eef4dcba32ade5967",
+    "revision": "320bd10fe89b69df796163865f1c9823acce835a",
+    "upstream_sha256": "d03ecf6a433bc996201e067c98246bc9e90c2f5b17350c3eef4dcba32ade5967"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4AdelicTorusCharacterWeilTraces.TorusAssembly": {
+    "kind": "compat",
+    "sha256": "934f2fc9dacde08d3fa509a0f562d9edae289c8c77d5e5023a61285fa2c1d813",
+    "original_module": "Conjectures.LanglandsBridges.V4AdelicTorusCharacterWeilTraces.TorusAssembly",
+    "replayed_source_sha256": "fcad7bb49dca19c28b663837610173ef85113a2c28eb889ceb9bf318fd36f536",
+    "revision": "320bd10fe89b69df796163865f1c9823acce835a",
+    "upstream_sha256": "df106a2ef7b47efd13bc092b905eed1ac0fec0ca3aab173a2cd8697803c639fc"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4AdelicTorusCharacterWeilTraces.TorusMain": {
+    "kind": "compat",
+    "sha256": "fa8c2b86391e035ae4262f510230e64a94e0bd34b58f51154f5ac5ae780b11a1",
+    "original_module": "Conjectures.LanglandsBridges.V4AdelicTorusCharacterWeilTraces.TorusMain",
+    "replayed_source_sha256": "6cbc5a0fe3d5fe5cbddf1fd7b57ef410a574b9901e87be719925aba49818f35c",
+    "revision": "320bd10fe89b69df796163865f1c9823acce835a",
+    "upstream_sha256": "6cbc5a0fe3d5fe5cbddf1fd7b57ef410a574b9901e87be719925aba49818f35c"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compat.V4AdelicTorusCharacterWeilTraces": {
+    "kind": "compat",
+    "sha256": "dfb9511b8bc6d02b2994d38dc148d586636f3fd48a6488bb1a9b6817f2facdfe",
+    "original_module": "Conjectures.LanglandsBridges.V4AdelicTorusCharacterWeilTraces",
+    "replayed_source_sha256": "506d7a2b67353f9315184bb5fe86ab46a6c22a79ad5fe32ba03d40c7e0cec692",
+    "revision": "320bd10fe89b69df796163865f1c9823acce835a",
+    "upstream_sha256": "506d7a2b67353f9315184bb5fe86ab46a6c22a79ad5fe32ba03d40c7e0cec692"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.SupportInclusion": {
+    "kind": "local",
+    "sha256": "db1e0cb87c8a8da8ef20feaa7d87a46421c19b1610401b5750c98800e19dee8f",
+    "original_module": "SupportInclusion",
+    "replayed_source_sha256": "12014f7f5f77f696eb27c38de8b412d368b011900edd5de940089ef287bb5d76",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.DominantIntegral": {
+    "kind": "local",
+    "sha256": "eb5161ca14076b4161c5d2d236d5c93f3633922e833c1d0abbb893063e4e12b1",
+    "original_module": "DominantIntegral",
+    "replayed_source_sha256": "c9bdc3460d24673ed382664c5c4868e939707c4897a1da3876469e06baf03464",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Split913": {
+    "kind": "local",
+    "sha256": "ececf1089e3a74c11f86b4c9dec04410b83b8ade27b48806488156cf31e53d0a",
+    "original_module": "Split913",
+    "replayed_source_sha256": "5cbc894289a5b2acd7bf099e25f4438874e2e90ec7489dace27b1ebd5e54030e",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.EisensteinInduction": {
+    "kind": "local",
+    "sha256": "11b65f36060d0d07330cb46f3c4c3c4108748868cd8506fe78d17041d50d264a",
+    "original_module": "EisensteinInduction",
+    "replayed_source_sha256": "5b0a30f8fd3a2ca814cd2411bafeeec60b8184120f86f0f971245979639d56da",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.SplitTransport913": {
+    "kind": "local",
+    "sha256": "ee45c153127118dd262aa5e6b76545f2aeadaf7ba5df9bd7d17ebdd7e44fddf2",
+    "original_module": "SplitTransport913",
+    "replayed_source_sha256": "4865efd26681118078cf9af25466108041d76e0c84e47897bd82da8a1695f754",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.TorusSourceCases": {
+    "kind": "local",
+    "sha256": "14041ad946be6b8f7dde9f8a6ce4f60bbbc78bd6e3d2ff35228fb3b641da5e7b",
+    "original_module": "TorusSourceCases",
+    "replayed_source_sha256": "5600bcd45891ff4920ea381bd08579b52d2d34d107f7f8cc7c515344f07c8ce9",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.TargetDegreeShift": {
+    "kind": "local",
+    "sha256": "eb3fa1956b9b75debd47dc2c9b639230facc45368614e3129c902af07dc443d3",
+    "original_module": "TargetDegreeShift",
+    "replayed_source_sha256": "291b9ddbdec90202ff58cb1a1fd53ad6fcccaac1998ea13042b8c9c029c3a770",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.CentralTests": {
+    "kind": "local",
+    "sha256": "96c4c21b4aba3d56d5f93e33f3d9537aa577a14db775bcd2f9f1e1ba8e5be784",
+    "original_module": "CentralTests",
+    "replayed_source_sha256": "6a8422ba30ad1af3b51d75f548cdba018227bae16961fb75efa83fbbfd90992f",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.TorusSourceSharp": {
+    "kind": "local",
+    "sha256": "889f0da331ddccc7591f8e03f14058b254a7563fad877e2f6dc4fddc142a546d",
+    "original_module": "TorusSourceSharp",
+    "replayed_source_sha256": "eb93ab984be8c3eb20f2a4275bcc79367e76cb8f7d8df3e4f1882f328601cfab",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.SharpByShifts": {
+    "kind": "local",
+    "sha256": "9a4e3fa377fc178050c5cb7ba85c7bdbde4fae2e4c5200bc2f3acfd86a5efc2d",
+    "original_module": "SharpByShifts",
+    "replayed_source_sha256": "19be7876b24a2e726b22ad8b8a1440bc42e1c360419da3334f54662c5844d49f",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.DirectTransfer": {
+    "kind": "local",
+    "sha256": "f29b3ce89045044a5232280fade8cdea421af3a2ca6a3027009f34f267e97a8f",
+    "original_module": "DirectTransfer",
+    "replayed_source_sha256": "ca00d27a07789069b2be9221029e1508b860115bdfd488baccd09596b7cfaabe",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.SharpProjection": {
+    "kind": "local",
+    "sha256": "7d9c7750551f8a3d2d4c2ad18a87a751b564790bd9c01936f65464608dce7230",
+    "original_module": "SharpProjection",
+    "replayed_source_sha256": "4e9fd6b30df4678c95eb8bb165c76702a05c99ddc64bd4683fb7e170389a9ecd",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.CentralWords": {
+    "kind": "local",
+    "sha256": "fb30aa21f5bbca5d43f08edee3cbc1185d98b313a124ecb8d80b12194f0e006a",
+    "original_module": "CentralWords",
+    "replayed_source_sha256": "b3aa9c4e8f6df03c870554a2135040123fd32980756bc25ab211259faca09a3d",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.DirectBoth": {
+    "kind": "local",
+    "sha256": "d52339f26216e1359f1f0003da942b1399e1907cb733ee2daf58f45f1c309d45",
+    "original_module": "DirectBoth",
+    "replayed_source_sha256": "f0522d477a0b31731fbbd22144304da18598b92ffa67ffbb45f33e950e981584",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.CentralTopology": {
+    "kind": "local",
+    "sha256": "4214e3756a7b6fb966c6859111264199ebcf0b3bb958b456d43d28fa27ba0093",
+    "original_module": "CentralTopology",
+    "replayed_source_sha256": "00112bbff8cd90a04ea7583e4b6ddaca38134ed9520368caaa9b84e7b39611e3",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.CentralDegree": {
+    "kind": "local",
+    "sha256": "b1f0c4354030a5c8ee6904e14a6d28b64f2babf3477765574054c6133af4ca4c",
+    "original_module": "CentralDegree",
+    "replayed_source_sha256": "6d867a22d6fdabfaad433eab69c256467916fa070337fc5b56a269dd16c983e6",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.SharpDegree": {
+    "kind": "local",
+    "sha256": "43d6041e197616f010582b581e4d9232faa9dd10e94eea5e4c4ceac45f04d21d",
+    "original_module": "SharpDegree",
+    "replayed_source_sha256": "9346cda1c0281dae3428aa9a138aad8e5458d339f5c03ea23847ed92426464f2",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.SharpEisenstein": {
+    "kind": "local",
+    "sha256": "fece70131d28fcc5bc269702cd209e6c1663642eb3abd069952f2affb8654e7f",
+    "original_module": "SharpEisenstein",
+    "replayed_source_sha256": "eb59004e97c41064a0ecceaba13d14a8f83dd7f9b2090583869fa8dbaf2c9513",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.SharpInduced": {
+    "kind": "local",
+    "sha256": "682b808350c28f6a5b79e9f5e0542126a37af7d19ac0f317536c46c808631da6",
+    "original_module": "SharpInduced",
+    "replayed_source_sha256": "bf78f61fdef7d30ecf71f86107e00c0525573b1520b1aa0c239cc77b51763ed2",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.RecoveredUntwist": {
+    "kind": "local",
+    "sha256": "b756bbe064ed7630fd9aed8b755a8306b6cb1b4418c5f1f0e966fabf2448a151",
+    "original_module": "RecoveredUntwist",
+    "replayed_source_sha256": "a1a315e2a5c7039486f6b5fcba88c6003f6301c69035cc17ab57e305a26a9c80",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.RecoveredChevalley": {
+    "kind": "local",
+    "sha256": "7059f31b4e4199ff1a105b75b824ebac793c9808c486c094099e65d7df8f2d46",
+    "original_module": "RecoveredChevalley",
+    "replayed_source_sha256": "91db9483a6d04a0b437ef74953bb8b57220f770953581d401046df4d7c3f673e",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.RecoveredElliptic": {
+    "kind": "local",
+    "sha256": "fce054b4e9b814226dfbbc2609589601c13368f60ebd4cc3c9c2cfac731567f0",
+    "original_module": "RecoveredElliptic",
+    "replayed_source_sha256": "829cd953b609e2957cc5226ce5159f7676ea3288e09460ecb73a2372402401ae",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.DeskRemaining": {
+    "kind": "local",
+    "sha256": "3e93694364525b494ee1f57811adc139be9b03baf2fe35e1e3dda6a2cbe06d54",
+    "original_module": "DeskRemaining",
+    "replayed_source_sha256": "c76985a703a8a2a88018aefde11165381067c8e375b6f8164224ad0149c2770f",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.RecoveredCenterLattice": {
+    "kind": "local",
+    "sha256": "99789e08c350880bb4b0ebf64b164f0f9a8b5de6e5ab27ab6e0940847988aae8",
+    "original_module": "RecoveredCenterLattice",
+    "replayed_source_sha256": "86ac42ddf435f85d5c9c8def7ef0cdc32677a22b47b46aabab0efc3396e62506",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.RecoveredRemoveCentral": {
+    "kind": "local",
+    "sha256": "b5a17954014b110cd27fc7999a79fe68a6989e87cf59ce3afe6ad5eeefe0f662",
+    "original_module": "RecoveredRemoveCentral",
+    "replayed_source_sha256": "2eb723ffd92da93fd198727cc94905881c6272e9a98bfcc0166ce5f0b486688a",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.ModelComparisonRoute": {
+    "kind": "local",
+    "sha256": "d27d963d1ea69eb58d9fec244440973102921d5c9adcde3e93532f3a46da71b4",
+    "original_module": "ModelComparisonRoute",
+    "replayed_source_sha256": "f44e7842800d1124619a96ff5c5bf2d9a6425251e7f09e4ac1bdebef95f734a6",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.DetectionRoute": {
+    "kind": "local",
+    "sha256": "1f212a7e1904e7bf1526aa5915c3ab0421b3348e0d472f1c4a4fd706101f49f5",
+    "original_module": "DetectionRoute",
+    "replayed_source_sha256": "a8ee12a4dadde9d9d3e0e71c9185485f9b758cf184402dfb0ec964c65e1734dd",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.BoundedWindows856": {
+    "kind": "local",
+    "sha256": "6fd0c2e2344982147b93b92bf550cbe225f5afc3227b1a060dadc3d785e0148e",
+    "original_module": "BoundedWindows856",
+    "replayed_source_sha256": "5cd7786dc5009940e9a2aae00744745ec0bb7c1032679529a1ee4617435179c3",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.EarlierTasks": {
+    "kind": "local",
+    "sha256": "8845a55792b60b32b75fcf6bb921ffef190394244086fd9a0957921022b67dc7",
+    "original_module": "EarlierTasks",
+    "replayed_source_sha256": "e8bf41b7f1e7fc0ba82ac0cb6e4cf694f37e3b05247b79d5c98de6aaa728c955",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.OldWindows856": {
+    "kind": "local",
+    "sha256": "51c0a4f7aa8bd2db30a587556f5bd79ab176c2a0b56424123f36a8570b9b54b1",
+    "original_module": "OldWindows856",
+    "replayed_source_sha256": "f8b1a4813b451f61fd10dc7c80c3776d50eb8bac1be055a15bca741926947d15",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.InnerWindows856": {
+    "kind": "local",
+    "sha256": "5792dc8532852b785c83bcefe4912fde016880b60e50f4bf013beef965c70cc4",
+    "original_module": "InnerWindows856",
+    "replayed_source_sha256": "ef5fbd9cde7d202cc9be8caeb27e98e1df2ece2617aac0385ad560ffde97a860",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.RecoveredAuto": {
+    "kind": "local",
+    "sha256": "a4fb337351b0d2582a1e2edfa0884a459139d58fe87aaed41c286e07194482cb",
+    "original_module": "RecoveredAuto",
+    "replayed_source_sha256": "bf8ef969c8cdfe0ee91f0b2fcb774e8ef5c3eb8a789e58953a4bc1da8ef8d13b",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.RecoveredLevels": {
+    "kind": "local",
+    "sha256": "9e95dd88163b537c6cc3e427b7836642fd3015e8356f7c02828ccafb52e87fb1",
+    "original_module": "RecoveredLevels",
+    "replayed_source_sha256": "6288976a0a323f3bf3327640797b78e97f58143fb988b1b9465c2e6ccfabc2ea",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Published913": {
+    "kind": "local",
+    "sha256": "311f5e49ec07fdc325be44a8e4fc461d0f9a4c48922a29118f187827ae18ee59",
+    "original_module": "Published913",
+    "replayed_source_sha256": "f33ef317c5627db67aa3ab8e1a76301b58d61f27ee6449651884c24cb85027a1",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Uniform914": {
+    "kind": "local",
+    "sha256": "1f6f06b527d7a913089542a24c942e899a002ce939dd27efe753509590b99c99",
+    "original_module": "Uniform914",
+    "replayed_source_sha256": "14868e37e763a5932fdccdd7f1572ce81bb861fb552a0cd04591aacf75d7b8ea",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Uniform915": {
+    "kind": "local",
+    "sha256": "80305909c1a09ea9e4098b4a052b8990e7f6e3ffd4998c73cbdb07c8c04b2a56",
+    "original_module": "Uniform915",
+    "replayed_source_sha256": "3a2c176a06de9917678ce96d3df2e07b06d30675e5ab778a98f6130750409c59",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Join918": {
+    "kind": "local",
+    "sha256": "26e29a4caeac6b7b7452992a7640cb1862d9a7fcd797de95d0271ef49f0c40ae",
+    "original_module": "Join918",
+    "replayed_source_sha256": "434c1424182aa73e7e4dd5c4c6f8480e9a8ee2eca4a28bfa5319117036dbcd92",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Support919": {
+    "kind": "local",
+    "sha256": "c6ece33e8e58e1f4a71087aa3a0dac8d962a22425f3eeb76c009f069586297f8",
+    "original_module": "Support919",
+    "replayed_source_sha256": "8c2c95304579cf5db14a4ac8d4dc5f8cdbc29bedaecc1e6dcfcf1f7eb0f65338",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Chart921": {
+    "kind": "local",
+    "sha256": "99fb4d4a3f7926f39aeb450ee2c6fe1586052f20d550d8e86a5ed6b00a79c47d",
+    "original_module": "Chart921",
+    "replayed_source_sha256": "beb3828f59b16a50f29369b7eb051d21d4e5fc8da230e803691d96fdba6c004b",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Line922": {
+    "kind": "local",
+    "sha256": "9802994f6997bcb2cf16c4d7558f544220e3a697abc60487d49a685c31763b1a",
+    "original_module": "Line922",
+    "replayed_source_sha256": "5bd6f60ab3714e5713ccb15053ed8ec2cb152a69ad6e1eb6df43216d59f17a0b",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Torus941": {
+    "kind": "local",
+    "sha256": "cffc4b212baf3f21cbfcdcd0779f258904f28269cc785a4df12b10ce1070c334",
+    "original_module": "Torus941",
+    "replayed_source_sha256": "826b6d8d41c5144fad2754708c39869a8d205afd6ce477bca5ebe629ca243b2f",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.RootStep923": {
+    "kind": "local",
+    "sha256": "dfffe6de0a21ba7dbe9f7312005c6a8c9bc727f5d60a86c68ab90704d6a4f5b0",
+    "original_module": "RootStep923",
+    "replayed_source_sha256": "01d7f8c66f2b54909a29a897ccfefdfda2bcce29e8223cb5ef975748104be9be",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.TorusParameter": {
+    "kind": "local",
+    "sha256": "0f476a570ef1f2e58b80bbd81455bb5f7fdee094d078fb74be5e4f9104b8a881",
+    "original_module": "TorusParameter",
+    "replayed_source_sha256": "846918ad61db011fcaf844de459c730726ba32c2d434e3ec87f8951ae999242a",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.TorusSourceTransfer": {
+    "kind": "local",
+    "sha256": "3c0124c654d7bd0b4dd6e697932e909fd579d0590223da40c61fa4e8c4445ec3",
+    "original_module": "TorusSourceTransfer",
+    "replayed_source_sha256": "a4261a5c134f8284ef8a41f2ebe1c3e8f59d41323cbfd296d27e3834d791c150",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Join946": {
+    "kind": "local",
+    "sha256": "0a3964825de3bd1c45a9ae8d3b4e022439d690566efca82812a673d4e83cc8f0",
+    "original_module": "Join946",
+    "replayed_source_sha256": "2ac1f97607463f0558f6d5c3a12b485f308cb780c960dd088881e52942325155",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Base946": {
+    "kind": "local",
+    "sha256": "ee91faa9b0258a6d25e5eecc3f08d58223fcb4ab8211c3591ffe18c957d12098",
+    "original_module": "Base946",
+    "replayed_source_sha256": "65864c55b2d9f4b1abfb3c48d4252c9927e4ccfca4ec4f51ccc1e60884c3a5c9",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.BaseToAll": {
+    "kind": "local",
+    "sha256": "e75925dfe686bea6c629b61a39fc4a28aff6c6730643a70666552fa7b530ec77",
+    "original_module": "BaseToAll",
+    "replayed_source_sha256": "2af1fecb1cd701d057a9768850ae6ad77759af520f12ec3b6ef01b508585f098",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Shell962": {
+    "kind": "local",
+    "sha256": "45b62bac7dc29b81d902b9b599209560e81075fa03f955db78411a4449278a47",
+    "original_module": "Shell962",
+    "replayed_source_sha256": "5a0cb236c36b693e413f64f5e76f283d6e01a63d66410745535056bae08f9c86",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Center961": {
+    "kind": "local",
+    "sha256": "0cdb9854bda5e580781bddce772665b1ef4d4b62bdd6f32bbeb39d25741e519f",
+    "original_module": "Center961",
+    "replayed_source_sha256": "75e4270a2dfc2e51a29efd3d87ecd634fca268617896ffb3c63dfc2a38680644",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Haar961": {
+    "kind": "local",
+    "sha256": "7e90e53240b75b03cb474383b8f263f5d871e1e3342d9dda0254cfbca430e2d6",
+    "original_module": "Haar961",
+    "replayed_source_sha256": "601a912193848c3de8d043a425b91b5ef69cf45c8453e1c44f920123c13bf89b",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.AbelianModels": {
+    "kind": "local",
+    "sha256": "b2ecf2977d002c0906f2e14bd26c6e63cc5f33406ea46625743a7a654b695b07",
+    "original_module": "AbelianModels",
+    "replayed_source_sha256": "c860ec3df316a089afc6bbeacec118f1e837b8590457f7121ebc013712bde11c",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.FromTorusModels": {
+    "kind": "local",
+    "sha256": "bcc8a787083438d0cdbdd361be464182fdc8b8a3ad421e265327b91618c769ec",
+    "original_module": "FromTorusModels",
+    "replayed_source_sha256": "8ad56d78443a5163834c6fd2a801c31176ea0f132dced435ad71a7e547e1170b",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.AbelianAdelic": {
+    "kind": "local",
+    "sha256": "27f4995aedcb343ccaf708fa42cd30202a7b1de2a1eff06fa9e0a4996323ce97",
+    "original_module": "AbelianAdelic",
+    "replayed_source_sha256": "86d23d50a5a31ecfc029327a61345baefa7b38a272a532a108171c4a7b3b2bde",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.FromTorusAdelic": {
+    "kind": "local",
+    "sha256": "7eab7ce26adb09f55d65c551b6ab9a1852d79ef583947c7665f840b9600403d7",
+    "original_module": "FromTorusAdelic",
+    "replayed_source_sha256": "9d5ed1f508fd16e09dde8cc4faa8f52ba2485f1f82cf46c647f015a9c392b2a7",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.AbelianSharp": {
+    "kind": "local",
+    "sha256": "0f06372d73d71a33a4a486a1aa0ba63a5e5c35225979d4a41003d4e14a60fc37",
+    "original_module": "AbelianSharp",
+    "replayed_source_sha256": "25ec18e9395d86ac238e1aa6ce94a46c5ae4dfd89b9c6d24b630665680c4f2d0",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.FromTorusOriginal": {
+    "kind": "local",
+    "sha256": "9d8e616cb1d3f8a0fd2411fbe8abb647386a34f0e5526885529d1e8571abd35c",
+    "original_module": "FromTorusOriginal",
+    "replayed_source_sha256": "b2cec0778a87e166d4787921409fef3eb27822573eb52d457db631df109164c1",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.AbelianTransfer": {
+    "kind": "local",
+    "sha256": "647827039d38bf96eee8d023d4dce6d045ef1473d90e19bc4f9ac3b9fd24a804",
+    "original_module": "AbelianTransfer",
+    "replayed_source_sha256": "cbf780200302792fff73a58a590b0c327431adc34b7463c1c5196b8619ff8b01",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.FromTorusContinuous": {
+    "kind": "local",
+    "sha256": "90c574fd8453bd9e2fbaa5b51ddbb0285926f8fd325b6fc2990b20c45a78a1b2",
+    "original_module": "FromTorusContinuous",
+    "replayed_source_sha256": "bbe7799d8d96a8b4272ab7afd754801db0320a4bdc8f2cc57941bfcb8db3be0c",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.NoncommutativeSharpReciprocityV4": {
+    "kind": "local",
+    "sha256": "cd7edbb99d98d1254990e43c00a9e75dcaa920732e6b1aa1d82af2852b0bab34",
+    "original_module": "NoncommutativeSharpReciprocityV4",
+    "replayed_source_sha256": "0c6ef98e214c7b36acfe0e5123e0b478f1a912933430993dee0bfec0abdd2bdc",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.FromTorusSharp": {
+    "kind": "local",
+    "sha256": "52e5cd6a0470cab238fe4feaf1b59f746b8fddfd771672beab3970732cfd6a77",
+    "original_module": "FromTorusSharp",
+    "replayed_source_sha256": "f3b4cb98a322f98362f71adab748c3b5aa2951d4766be91e9234e92eb6d2323a",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.FromTorusTransfer": {
+    "kind": "local",
+    "sha256": "0c3b7eb400ca038ad5d9f31f90b07066c8741712d92a183e87278b62a1f111c8",
+    "original_module": "FromTorusTransfer",
+    "replayed_source_sha256": "c0d6b17c1130f763ce4351d82d375d624912b2bd59c9b274f8d43fe569582074",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.NoncommutativeSharpTransferV4": {
+    "kind": "local",
+    "sha256": "5dd390c48b5e456bdd17fb8c9f13568dca688fc44065febc42b04a0165376755",
+    "original_module": "NoncommutativeSharpTransferV4",
+    "replayed_source_sha256": "90fb0d3749b5bf0a9a9345e9df1fed29ce39e87be44a747b4d8d6a27c787a0af",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Projection961": {
+    "kind": "local",
+    "sha256": "217da5eda882ba066e7955494ecacbfb3ae8554fb552e460b39ffb3cfb23521c",
+    "original_module": "Projection961",
+    "replayed_source_sha256": "1d887488f41a36d25f62233c67edd1f69dc90c59c076b5eb48a7f762d590d57b",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Compact965": {
+    "kind": "local",
+    "sha256": "8bf7312e3bfa125514aa57eaeab4521e1dd43a147e519522b97395cc5840b0be",
+    "original_module": "Compact965",
+    "replayed_source_sha256": "21792c26eeb9aae8ba7f41922a2cc71396d6dcc573b5489698655e74d0e941f2",
+    "revision": "local"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.MatrixBalance966": {
+    "kind": "local",
+    "original_module": "MatrixBalance966",
+    "revision": "local",
+    "sha256": "c449bb304adad7b8920fde6f8cce5c840ba2bcf74cb1f1e14866595ed809f13c",
+    "replayed_source_sha256": "a9c66746e5a62c3d52a9b918c4c20f022fa2bceac2ca6bac64b36965aab81c7d"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Abelian968": {
+    "kind": "local",
+    "original_module": "Abelian968",
+    "revision": "local",
+    "sha256": "c51ced9088d9576a8c04c4c0b78be265edaaad6ff185b622de4f246db75169b8",
+    "replayed_source_sha256": "5f81f2fafc64540e7a99e2474dd0749f34ebae1d4ca2f76e0422cddc9b21198a"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Index969": {
+    "kind": "local",
+    "original_module": "Index969",
+    "revision": "local",
+    "sha256": "c7558f3501cb04d500bd0187540d2ec2d5f31aa08cf747e1907643ffacd811f7",
+    "replayed_source_sha256": "23e968ea6f09f85807db37c626eda809f199d3945a4e3456e60029d0cbdbf69f"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.RhoStable967": {
+    "kind": "local",
+    "original_module": "RhoStable967",
+    "revision": "local",
+    "sha256": "b826221e2fa37ce288dbad5a29e98b8e257ab7dee36f47d4c60b49ac9f9cad4b",
+    "replayed_source_sha256": "f6a68bb9c6893480642613f43c0f177772918f27b9fe38775fbeb9afec0aa8c1"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Trivial967Diagonal": {
+    "kind": "local",
+    "original_module": "Trivial967Diagonal",
+    "revision": "local",
+    "sha256": "2487309f192e60ab1ec0992ff41fffd32bd977d0156371badd8aed3e3678b1ab",
+    "replayed_source_sha256": "321f72ae2ee652e245b3c1f030510f3e8e000c317525ff018d3a9e506ce18f7d"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Trivial967": {
+    "kind": "local",
+    "original_module": "Trivial967",
+    "revision": "local",
+    "sha256": "aa56fd07f4055395686c068bacdf5344832bd2d26e2205390f58ee4464ca74e8",
+    "replayed_source_sha256": "c0013027ce38a46184e718ef924d13c11f424ef510af28bc8ef6ec0b465e4e80"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Trivial967Generator": {
+    "kind": "local",
+    "original_module": "Trivial967Generator",
+    "revision": "local",
+    "sha256": "0fa86957596f406c5b56ec43ef743aa7b292260aa2641d48b1f46a0b16028e8c",
+    "replayed_source_sha256": "9fdb8398e3cee4e52f51d8a503b2848d6360878bff701b9f6bc1adfb03ea3673"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Moving973": {
+    "kind": "local",
+    "original_module": "Moving973",
+    "revision": "local",
+    "sha256": "72e0e5de9c172206d723f6592c0da356277355da6a305cf41372e2a6b7e50d69",
+    "replayed_source_sha256": "17eb1476e76ff81e2ca902e9d591ff62444ffb687ac937da62ab88b3d8f92f1d"
+  },
+  "Conjectures.LanglandsBridgesLiu.Assembly.Inner974": {
+    "kind": "local",
+    "original_module": "Inner974",
+    "revision": "local",
+    "sha256": "47871b17aa32a0c4a54947dc6fb75c657267839a3f9853894af8570acc9a1a5c",
+    "replayed_source_sha256": "b60846892c1ec91f2c240e00fb37958d1388c014c15bac263f5096b806a1f71f"
+  }
+}
