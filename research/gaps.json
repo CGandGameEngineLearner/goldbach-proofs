@@ -27942,6 +27942,28 @@
       "route_source": "minor-truncation"
     },
     {
+      "id": "L-goldbach-mols-ten-twelve-row-hall-obstruction",
+      "statement": "by\n  classical\n  let T := Fin 100\n  let I := Fin 5\n  let S := Fin 10\n  let Row := I → S\n  let Fits (r w : Row) := ∀ i j : I, i ≠ j → r i = w i → r j = w j → r = w\n  let Hall (M : Finset Row) :=\n    ∀ i j k : I, i ≠ j → i ≠ k → ∀ (x : S) (A B : Finset S),\n      (∀ r ∈ M, r i = x → r j ∈ A → r k ∉ B) → A.card + B.card ≤ 10\n  let Step (M : Finset Row) := M.filter fun r => Hall (M.filter (Fits r))\n  let L : List Row := [\n  ![0,5,5,5,5], ![0,9,9,9,9], ![3,0,3,4,2], ![7,0,7,5,4],\n  ![1,1,2,5,0], ![6,2,0,5,6], ![3,4,1,9,6], ![8,9,3,2,6],\n  ![8,7,6,5,3], ![3,9,8,1,3], ![7,9,1,7,0], ![3,5,9,7,8]]\n  let M := Finset.univ.filter fun r => ∀ w ∈ L, Fits r w\n  exact L.Pairwise (fun r w => ∀ i j : I, i ≠ j → r i = w i → r j ≠ w j) ∧\n    Hall M ∧ ¬ Hall (Step M) ∧\n    ¬ ∃ X : T → Row, (∀ i j, i ≠ j → Function.Bijective (fun t => (X t i, X t j))) ∧\n      ∀ w ∈ L, ∃ t, X t = w",
+      "plain_statement": {
+        "zh": "在十符号五列阵列中，题面列出的十二行在任意两个不同列上的有序对均无重复。与这十二行逐一相容的所有候选行组成的集合 M 满足投影 Hall 条件。对 M 同步筛选一轮后，该条件不再成立。不存在一个百行阵列既含有这十二行，又使任意两个不同列上的投影均为双射。",
+        "en": "For the twelve specified rows on five columns over ten symbols, no ordered pair repeats in any two distinct columns. The set M of all rows individually compatible with all twelve satisfies the projection Hall condition. After one simultaneous filtering round on M, that condition fails. No 100-row array containing all twelve rows has bijective projections onto every two distinct columns."
+      },
+      "brief": {
+        "zh": "两行相容指只要在两个不同列上都相等，它们就完全相同。对任意列 i、符号 x 和异于 i 的列 j、k（允许 j 与 k 相同）以及任意两个符号子集 A、B，若没有一行在 i 取 x、在 j 取 A 中的值、在 k 取 B 中的值，Hall 条件要求 |A| + |B| ≤ 10。对 M 中的每行 r，当且仅当 M 中所有与 r 相容的行组成的集合满足该条件时保留它。所有行同时更新。十二行可出现在任意位置。只考虑题面给出的构形，未主张它最小。",
+        "en": "Two rows are compatible if agreement in any two distinct columns implies equality of the rows. For every column i, symbol x and columns j and k other than i (possibly j = k), and any two subsets A and B of the ten symbols, if no row has x in i, a value in A in j and a value in B in k, the Hall condition requires |A| + |B| ≤ 10. Keep each r exactly when the rows of M compatible with r satisfy this condition, with all updates simultaneous. The twelve rows may occur in any positions. Only the specified configuration is considered, with no claim of minimality."
+      },
+      "imports": [],
+      "program": "foundation",
+      "parallel": true,
+      "source": "https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-mols-ten-cross-avoiding-shared-transpositions",
+      "track": "mols-ten-cross",
+      "role": "lemma",
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.MolsTenTwelveRowHallObstruction",
+      "file": "lean/Conjectures/Goldbach/MolsTenTwelveRowHallObstruction.lean",
+      "route_source": "mols-ten-cross"
+    },
+    {
       "id": "L-goldbach-cut-4a1bf10b303b2a5ecf1207fd",
       "statement": "∀ (x1 : ℝ), (0 : ℝ) < x1 → ∃ (x2 : ℕ), ∀ (x3 : ℕ), x2 ≤ x3 → ∑ x4 ∈ Finset.range ((2 : ℕ) ^ x3 + (1 : ℕ)) with (2 : ℕ) ^ x3 ≤ (3 : ℕ) * x4 ∧ (3 : ℕ) * x4 ≤ (2 : ℕ) * (2 : ℕ) ^ x3 ∧ x4 % (2 : ℕ) = (1 : ℕ), ((((2 : ℝ) * if Nat.Prime x4 then Real.log ↑x4 else (0 : ℝ)) + (2 : ℝ) * if Nat.Prime ((2 : ℕ) ^ x3 - x4) then Real.log ↑((2 : ℕ) ^ x3 - x4) else (0 : ℝ)) - (4 : ℝ)) ≤ ((2 / 3 : ℝ) + x1) * (2 : ℝ) ^ x3",
       "plain_statement": {
@@ -34256,6 +34278,19 @@
         "arc-budget"
       ],
       "route_source": "major-arc-model-assembly"
+    },
+    {
+      "id": "mols-ten-cross",
+      "title": {
+        "zh": "十阶正交阵列的偶交叉",
+        "en": "Even crossings in orthogonal arrays of order ten"
+      },
+      "description": {
+        "zh": "研究百行五列十符号阵列中兼容线的分布，为偶交叉归一化问题提供可独立核验的必要条件。",
+        "en": "Study the distribution of compatible lines in five-column arrays on ten symbols and give independently checkable necessary conditions for the even cross problem."
+      },
+      "feeds": [],
+      "route_source": "mols-ten-cross"
     },
     {
       "id": "ratios-conditional",
