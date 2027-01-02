@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "0656b07db7fc1bb37be1216ebcebefa4cb50d204",
+  "request_id": "roadmap-quat13-orthant-faces-v1",
+  "parent": {
+    "id": "L-goldbach-agf-quat-one-three-pos-orthant-binary-conjecture",
+    "statement_sha256": "c4e7ef5f5835c247e14f6e800e3393f4df1f086b0e062cd8d3cc8e98107f4580"
+  },
+  "motivation": {
+    "zh": "将只有一个坐标变化的两种无穷边界化成具体的二次质数配对问题，和至少两个坐标变化的部分分开。",
+    "en": "Isolate the two infinite one-variable faces as explicit prime-value sumsets, separate from the region with at least two free entries."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-quat13-orthant-thin-unit",
+      "statement": "∀ n : ℤ, 5 ≤ n → Odd n →\n  ∃ x C D : ℤ, 0 < x ∧ x < n ∧\n    ((C=7 ∧ D=28) ∨ (C=28 ∧ D=7) ∨ (C=10 ∧ D=25) ∨ (C=25 ∧ D=10) ∨ (C=16 ∧ D=19) ∨ (C=19 ∧ D=16)) ∧\n    (x^2+C).natAbs.Prime ∧ ((n-x)^2+D).natAbs.Prime",
+      "plain_statement": {
+        "zh": "对每个奇整数 n≥5，找整数 0<x<n 以及下列任一对常数 C,D（顺序可交换）：(7,28), (10,25), (16,19)，使 1x²+C 与 1(n−x)²+D 同为素数。",
+        "en": "For every odd integer n≥5 find an integer 0<x<n and one pair (C,D) from (7,28), (10,25), (16,19), in either order, such that 1x²+C and 1(n−x)²+D are both prime."
+      },
+      "brief": {
+        "zh": "仅一个权一坐标变化。其余坐标只能分为 1+2，三个固定坐标贡献的两项之和为 35。每个 n 只需一组。",
+        "en": "One weight-one coordinate varies. Each fixed 3 splits as 1+2; the two constant terms sum to 35. Only one pair is required per n."
+      },
+      "source": "https://www.goldbach.tech/api/v1/tasks/L-goldbach-agf-quat-one-three-pos-orthant-binary-conjecture",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "algebraic-goldbach-rings"
+    },
+    {
+      "id": "L-goldbach-quat13-orthant-thin-triple",
+      "statement": "∀ n : ℤ, 5 ≤ n → Odd n →\n  ∃ x C D : ℤ, 0 < x ∧ x < n ∧\n    ((C=5 ∧ D=20) ∨ (C=20 ∧ D=5) ∨ (C=8 ∧ D=17) ∨ (C=17 ∧ D=8) ∨ (C=11 ∧ D=14) ∨ (C=14 ∧ D=11)) ∧\n    (3*x^2+C).natAbs.Prime ∧ (3*(n-x)^2+D).natAbs.Prime",
+      "plain_statement": {
+        "zh": "对每个奇整数 n≥5，找整数 0<x<n 以及下列任一对常数 C,D（顺序可交换）：(5,20), (8,17), (11,14)，使 3x²+C 与 3(n−x)²+D 同为素数。",
+        "en": "For every odd integer n≥5 find an integer 0<x<n and one pair (C,D) from (5,20), (8,17), (11,14), in either order, such that 3x²+C and 3(n−x)²+D are both prime."
+      },
+      "brief": {
+        "zh": "仅一个权三坐标变化。固定坐标对两项的总贡献为 25，勿沿用权一情形。",
+        "en": "One weight-three coordinate varies. The fixed-coordinate contributions now sum to 25 rather than 35."
+      },
+      "source": "https://www.goldbach.tech/api/v1/tasks/L-goldbach-agf-quat-one-three-pos-orthant-binary-conjecture",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "algebraic-goldbach-rings"
+    },
+    {
+      "id": "L-goldbach-quat13-orthant-wide",
+      "statement": "by\n  classical\n  exact\n    let isPosPrime13 : QuaternionAlgebra ℤ (-1) 0 (-3) → Prop := fun q =>\n      0 < q.re ∧ 0 < q.imI ∧ 0 < q.imJ ∧ 0 < q.imK ∧\n      (q.re ^ 2 + q.imI ^ 2 + 3 * q.imJ ^ 2 + 3 * q.imK ^ 2).natAbs.Prime\n    ∀ w : QuaternionAlgebra ℤ (-1) 0 (-3),\n      3 ≤ w.re → 3 ≤ w.imI → 3 ≤ w.imJ → 3 ≤ w.imK →\n      Even (w.re + w.imI + w.imJ + w.imK) →\n      ((4 ≤ w.re ∧ 4 ≤ w.imI) ∨ (4 ≤ w.re ∧ 4 ≤ w.imJ) ∨ (4 ≤ w.re ∧ 4 ≤ w.imK) ∨\n       (4 ≤ w.imI ∧ 4 ≤ w.imJ) ∨ (4 ≤ w.imI ∧ 4 ≤ w.imK) ∨ (4 ≤ w.imJ ∧ 4 ≤ w.imK)) →\n      ∃ p q : QuaternionAlgebra ℤ (-1) 0 (-3), isPosPrime13 p ∧ isPosPrime13 q ∧ p + q = w",
+      "plain_statement": {
+        "zh": "整数四元数代数 (−1,0,−3) 中，四个坐标均至少为 3、总和为偶数且至少两个坐标不小于 4 的元素，均为两个四坐标严格为正、范数为素数的元素之和。范数系数依次为 1,1,3,3。",
+        "en": "In the integral quaternion algebra (−1,0,−3), every vector with entries ≥3, even sum and at least two entries ≥4 is a sum of two strictly positive-coordinate vectors of prime norm (weights 1,1,3,3)."
+      },
+      "brief": {
+        "zh": "允许两个、三个或四个坐标大于 3，不要求任何一个特定位置大于 3。",
+        "en": "Two, three or four entries may exceed 3; no particular position is designated."
+      },
+      "source": "https://www.goldbach.tech/api/v1/tasks/L-goldbach-agf-quat-one-three-pos-orthant-binary-conjecture",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "algebraic-goldbach-rings"
+    },
+    {
+      "id": "L-goldbach-quat13-orthant-assembly",
+      "statement": "(∀ n : ℤ, 5 ≤ n → Odd n →\n  ∃ x C D : ℤ, 0 < x ∧ x < n ∧\n    ((C=7 ∧ D=28) ∨ (C=28 ∧ D=7) ∨ (C=10 ∧ D=25) ∨ (C=25 ∧ D=10) ∨ (C=16 ∧ D=19) ∨ (C=19 ∧ D=16)) ∧\n    (x^2+C).natAbs.Prime ∧ ((n-x)^2+D).natAbs.Prime\n) →\n(∀ n : ℤ, 5 ≤ n → Odd n →\n  ∃ x C D : ℤ, 0 < x ∧ x < n ∧\n    ((C=5 ∧ D=20) ∨ (C=20 ∧ D=5) ∨ (C=8 ∧ D=17) ∨ (C=17 ∧ D=8) ∨ (C=11 ∧ D=14) ∨ (C=14 ∧ D=11)) ∧\n    (3*x^2+C).natAbs.Prime ∧ (3*(n-x)^2+D).natAbs.Prime\n) →\n((by\n  classical\n  exact\n    let isPosPrime13 : QuaternionAlgebra ℤ (-1) 0 (-3) → Prop := fun q =>\n      0 < q.re ∧ 0 < q.imI ∧ 0 < q.imJ ∧ 0 < q.imK ∧\n      (q.re ^ 2 + q.imI ^ 2 + 3 * q.imJ ^ 2 + 3 * q.imK ^ 2).natAbs.Prime\n    ∀ w : QuaternionAlgebra ℤ (-1) 0 (-3),\n      3 ≤ w.re → 3 ≤ w.imI → 3 ≤ w.imJ → 3 ≤ w.imK →\n      Even (w.re + w.imI + w.imJ + w.imK) →\n      ((4 ≤ w.re ∧ 4 ≤ w.imI) ∨ (4 ≤ w.re ∧ 4 ≤ w.imJ) ∨ (4 ≤ w.re ∧ 4 ≤ w.imK) ∨\n       (4 ≤ w.imI ∧ 4 ≤ w.imJ) ∨ (4 ≤ w.imI ∧ 4 ≤ w.imK) ∨ (4 ≤ w.imJ ∧ 4 ≤ w.imK)) →\n      ∃ p q : QuaternionAlgebra ℤ (-1) 0 (-3), isPosPrime13 p ∧ isPosPrime13 q ∧ p + q = w\n) : Prop) →\n((by\n  classical\n  exact\n    let isPosPrime13 : QuaternionAlgebra ℤ (-1) 0 (-3) → Prop := fun q =>\n      0 < q.re ∧ 0 < q.imI ∧ 0 < q.imJ ∧ 0 < q.imK ∧\n      (q.re ^ 2 + q.imI ^ 2 + 3 * q.imJ ^ 2 + 3 * q.imK ^ 2).natAbs.Prime\n    ∀ w : QuaternionAlgebra ℤ (-1) 0 (-3),\n      3 ≤ w.re → 3 ≤ w.imI → 3 ≤ w.imJ → 3 ≤ w.imK →\n      Even (w.re + w.imI + w.imJ + w.imK) →\n      ∃ p q : QuaternionAlgebra ℤ (-1) 0 (-3), isPosPrime13 p ∧ isPosPrime13 q ∧ p + q = w\n) : Prop)",
+      "plain_statement": {
+        "zh": "若两组一维二次质数配对命题和至少两个坐标可变的命题均成立，则所有坐标不小于 3 且坐标和为偶数的原题均成立。",
+        "en": "The two one-dimensional prime-pair assertions and the wide-region assertion together imply the full positive binary quaternion conjecture with entries ≥3 and even sum."
+      },
+      "brief": {
+        "zh": "全 3 用 (1,1,1,2)+(2,2,2,1)，范数为 17、23。恰一坐标大于 3 时它是奇数且至少为 5；用固定坐标的 1+2 分法还原两项，保留同权互换。剩余情形用第三项。",
+        "en": "Use (1,1,1,2)+(2,2,2,1) with norms 17 and 23 for the corner. A sole entry above 3 is odd and ≥5. Lift its pair by splitting each fixed coordinate into 1 and 2, allowing either position of the same weight. Otherwise apply the wide assertion."
+      },
+      "source": "https://www.goldbach.tech/api/v1/tasks/L-goldbach-agf-quat-one-three-pos-orthant-binary-conjecture",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [
+        "L-goldbach-quat13-orthant-thin-unit",
+        "L-goldbach-quat13-orthant-thin-triple",
+        "L-goldbach-quat13-orthant-wide"
+      ],
+      "depends_on": [],
+      "route": "algebraic-goldbach-rings"
+    }
+  ],
+  "links": [
+    {
+      "kind": "sufficient_reduction",
+      "inputs": [
+        "L-goldbach-quat13-orthant-thin-unit",
+        "L-goldbach-quat13-orthant-thin-triple",
+        "L-goldbach-quat13-orthant-wide"
+      ],
+      "output": "L-goldbach-agf-quat-one-three-pos-orthant-binary-conjecture",
+      "bridge": "L-goldbach-quat13-orthant-assembly",
+      "explanation": {
+        "zh": "全 3 用 (1,1,1,2)+(2,2,2,1)，范数为 17、23。恰一坐标大于 3 时它是奇数且至少为 5；用固定坐标的 1+2 分法还原两项，保留同权互换。剩余情形用第三项。",
+        "en": "Use (1,1,1,2)+(2,2,2,1) with norms 17 and 23 for the corner. A sole entry above 3 is odd and ≥5. Lift its pair by splitting each fixed coordinate into 1 and 2, allowing either position of the same weight. Otherwise apply the wide assertion."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "三项均为待解题。组合证明不提供对所有奇数成立的质数存在性，也不证明宽区域。供路线审核，不是自动拆题或原题解答。",
+    "en": "All three inputs remain open. The implication does not establish prime existence for every odd integer or the wide case. Roadmap review only; not a cut or a parent proof."
+  }
+}
