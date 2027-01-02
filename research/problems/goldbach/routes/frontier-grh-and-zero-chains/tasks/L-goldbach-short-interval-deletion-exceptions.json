@@ -1,0 +1,28 @@
+{
+  "id": "L-goldbach-short-interval-deletion-exceptions",
+  "statement": "(∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) (s : ℂ),\n      0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) →\n    let w := fun k : ℕ => if k.Prime then Real.log (k:ℝ) else 0\n    let S := fun n : ℕ =>\n      ∏ p ∈ n.primeFactors.filter (fun p => 2 < p), (1 + 1/((p:ℝ)-2))\n    let R := fun (b : ℕ → ℝ) (n : ℕ) =>\n      ∑ k ∈ Finset.range (n+1), b k * b (n-k)\n    let E := fun (b : ℕ → ℝ) (n : ℕ) =>\n      ∑ k ∈ Finset.range (n+1), if k.Prime then (w k-b k)^2/(k:ℝ)\n          else 65536 * ((1+Real.log k) * ((w k-b k)^2/(k:ℝ)))\n    let bad := fun n : ℕ => 4 ≤ n ∧ Even n ∧\n      ∃ b : ℕ → ℝ, b 0 = 0 ∧ R b n + 3*(n:ℝ)*E b n ≤ 3*n*S n/32768\n    ∃ C : ℝ, 0 < C ∧ ∃ X₀ : ℕ, 64 ≤ X₀ ∧\n      ∀ X H : ℕ, X₀ ≤ X → 1 ≤ H → H ≤ X →\n        ((@Finset.filter ℕ bad (fun _ => Classical.propDecidable _)\n          (Finset.Icc (X-H) X)).card : ℝ) ≤ C * Real.sqrt (H:ℝ) * (Real.log X)^5",
+  "plain_statement": {
+    "zh": "假设狄利克雷 GRH。令 w 为真素数对数权，S(n) 为奇素因子 p 上 1+1/(p−2) 的乘积，R_b(n) 为实权重 b 的全区间有序自卷积。设 E_b(n) 为 1≤k≤n 上的 (w(k)−b(k))²/k 之和，非素数位置的每一项另乘 65536(1+log k)。求证存在 C>0 和 X₀≥64，对每个整数 X≥X₀ 和 1≤H≤X，在闭区间 [X−H,X] 内满足下述条件的偶数 n≥4 至多有 C√H(log X)⁵ 个。存在可依赖该 n 的有符号实权 b，满足 b(0)=0 且 R_b(n)+3nE_b(n)≤3nS(n)/32768。",
+    "en": "Assume Dirichlet GRH. Write w for log on primes and zero elsewhere, S(n) for the product of 1+1/(p−2) over odd prime divisors of n, and R_b(n) for ordered self-convolution over the full interval. Let E_b(n) sum (w(k)−b(k))²/k for 1≤k≤n with a further factor 65536(1+log k) at nonprime indices. Show there are C>0 and X₀≥64 such that for every integer X≥X₀ and 1≤H≤X, at most C√H(log X)⁵ even n≥4 in [X−H,X] admit at least one signed real weight b, possibly chosen separately for each n, with b(0)=0 and R_b(n)+3nE_b(n)≤3nS(n)/32768."
+  },
+  "brief": {
+    "zh": "把零表示例外集提升为逐点可承受扰动的表示量下界，并检验对数五次方的短区间损失。仅删除真素数时，非例外点可承受 S(n)/32768 的倒数平方损失预算。允许极短区间中界大于总目标数。",
+    "en": "Pass from zero representations to a quantitative stability bound, seeking a fifth power of the logarithm for short intervals. For prime deletions alone every nonexceptional target tolerates squared error weighted by 1/k up to S(n)/32768. In the shortest intervals the bound may exceed the number of targets."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/499a757a33f89ff0dfadc531879055bccc8547f3/lean/Conjectures/Goldbach/ShortWindowPowerExceptions.lean",
+  "track": "frontier-grh-and-zero-chains",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "imports": [
+    "Conjectures.Goldbach.FrontierGrhMediumZones",
+    "Conjectures.Goldbach.CentralSieveUpper"
+  ],
+  "depends_on": [
+    "L-goldbach-frontier-grh-medium-zones",
+    "L-goldbach-central-sieve-upper"
+  ],
+  "assumptions": [
+    "GRH"
+  ]
+}
